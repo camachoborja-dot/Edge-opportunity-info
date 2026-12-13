@@ -57,6 +57,17 @@ function editorial(){
  const m=model.editorial;
  if(!m||!Array.isArray(m.candidates))return [panel('Editorial Engine',node('p','La cola editorial no está disponible en este backend.','notice'))];
  const c=m.counts||{},stats=node('div',null,'metrics');
+ const volume=m.dailyVolume;
+ const throughput=volume?node('div',null,'metrics'):null;
+ if(throughput){
+  [['Nuevas publicadas hoy',volume.newLive,'Meta: '+volume.publicationTarget+' · Solo primeras aprobaciones vigentes'],
+   ['Faltan para la meta',volume.publicationGap,'Renovaciones y duplicados no cuentan'],
+   ['Candidatos de hoy',volume.candidatesCreated,'Objetivo: '+volume.candidateTarget+' · Límite: '+volume.dailyLimit],
+   ['Pendientes',volume.pending,'Límite: '+volume.pendingLimit],
+   ['Renovaciones',volume.renewed,'No equivalen a nuevas publicaciones'],
+   ['Pendientes a revalidar',volume.stalePending,'Fuente revisada hace más de 24 horas']].forEach(x=>throughput.append(metric(...x)));
+ }
+
  [['Pendientes',c.pending,'Solo privados'],['Aprobadas por la cola',c.approved,'Historial de aprobaciones'],['Selección vigente',c.liveReviews,'Revisiones públicas actuales'],['Revisión vencida',c.needsRecheck,'Actualizar evidencia'],['Rechazadas',c.rejected,'No publicadas'],['Retiradas',c.withdrawn,'Fuera del feed']].forEach(x=>stats.append(metric(...x)));
  const editor=node('section',null,'panel'),form=node('form'),fields=node('div',null,'editorial-fields'),textArea=node('textarea'),evidence=node('textarea'),checked=node('input'),check=node('input'),status=node('p',null,'sub'),editTitle=node('h2','Registrar candidato'),actions=node('div',null,'actions');
  let editing=null;
@@ -113,7 +124,7 @@ function editorial(){
   }
  };
  q.oninput=draw;filter.onchange=draw;draw();
- return [panel('Estado editorial',stats,node('p','La selección pública solo contiene fichas aprobadas y vigentes. Los candidatos, evidencias privadas y decisiones se mantienen detrás de la autenticación administrativa con segundo factor.','notice')),panel('Cola de revisión',append(node('div',null,'actions'),q,filter),list),editor]
+ return [...(throughput?[panel('EDGE 50 · Producción diaria',node('p','Fecha de corte: '+volume.date+' (CDMX). '+(volume.targetMet?'Meta alcanzada.':'Meta aún no alcanzada. Los resultados dependen de evidencia y aprobación editorial.'),'sub'),throughput)]:[]),panel('Estado editorial',stats,node('p','La selección pública solo contiene fichas aprobadas y vigentes. Los candidatos, evidencias privadas y decisiones se mantienen detrás de la autenticación administrativa con segundo factor.','notice')),panel('Cola de revisión',append(node('div',null,'actions'),q,filter),list),editor]
 }
 
 function audit(){return [panel('Trazabilidad de operaciones',node('p','Últimas '+model.limits.audit+' acciones administrativas.','sub'),table(['Fecha','Acción','Objeto','Motivo','Administrador'],model.audit.map(a=>[date(a.at),a.action,a.target,a.detail?.reason||'—',a.actor|| (a.detail?.actorKind==='trusted_db_operator'?'Operador de base de datos':'—')])))]}
