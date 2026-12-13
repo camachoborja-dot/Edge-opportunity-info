@@ -3,7 +3,7 @@
 Do not apply the SQL to an unrelated Supabase project. Create a dedicated EDGE project in the organization explicitly selected by its owner. Review price before accepting any paid resource.
 
 1. Apply `supabase/edge-database-v0.3.sql` once, using the SQL Editor or the migrations connector. This is a reviewed initial DDL script, not a generated CLI migration.
-2. Verify all eight tables, RLS enabled, explicit grants and service-only RPC execution. Test one real ingestion and repeat the same snapshot to test idempotency. Test with two authenticated test users before enabling account features.
+2. Verify all eight tables, RLS enabled, explicit grants and service-only RPC execution. Run `supabase/verify-edge-database.sql` on the dedicated database before its first ingestion (all synthetic rows are rolled back). Test one real ingestion and repeat the same snapshot to test idempotency. Test with two authenticated test users before enabling account features.
 3. Add server-only variables to the EDGE Vercel project: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`), and a randomly generated `EDGE_INGEST_SECRET` of at least 32 characters. Do not commit or share the values.
 4. From an authenticated server/admin client, POST to /api/ingest with Authorization: Bearer <EDGE_INGEST_SECRET>. The API uses only the existing eight connectors; no new API keys are needed to run the three currently responding.
 5. GET /api/feed. It should return storage=supabase, a fetchedAt value and real items; check statuses and stale flag. Until configuration, the app keeps its current live feed. On database failure, no simulated data is substituted.
