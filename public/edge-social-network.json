@@ -1,0 +1,223 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-13",
+  "scope": "Discover publicly announced, actionable opportunities for EDGE across the existing 22 editorial territories. Signals are candidates, never automatically published offers.",
+  "platforms": [
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "mode": "public_indexed_discovery",
+      "status": "candidate",
+      "priorities": [
+        "new openings",
+        "local experiences",
+        "gastronomy",
+        "style",
+        "sport",
+        "culture",
+        "promotions"
+      ],
+      "searchHost": "instagram.com",
+      "apiNote": "Professional-account APIs and permitted endpoints require eligible accounts and permissions; no general-purpose crawler.",
+      "documentation": "https://developers.facebook.com/docs/graph-api/overview/rate-limiting/"
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "mode": "public_indexed_discovery",
+      "status": "access_blocked_in_initial_search",
+      "priorities": [
+        "events",
+        "local business announcements",
+        "public organizers",
+        "community activities"
+      ],
+      "searchHost": "facebook.com",
+      "apiNote": "Do not bypass blocked access; use original organizers' pages or authorized endpoints.",
+      "documentation": "https://developers.facebook.com/docs/graph-api/"
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "mode": "public_indexed_discovery",
+      "status": "access_blocked_in_initial_search",
+      "priorities": [
+        "trending experiences",
+        "new products",
+        "food",
+        "travel",
+        "creative hobbies"
+      ],
+      "searchHost": "tiktok.com",
+      "apiNote": "Research API excludes commercial users; seek appropriate licensed commercial access.",
+      "documentation": "https://developers.tiktok.com/docs/en/research-api-faq"
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "mode": "public_indexed_discovery",
+      "status": "api_candidate",
+      "priorities": [
+        "learning",
+        "technology",
+        "hobbies",
+        "travel",
+        "product releases"
+      ],
+      "searchHost": "youtube.com",
+      "apiNote": "Official Data API supports search; credentials and quota required. Not connected.",
+      "documentation": "https://developers.google.com/youtube/data/reference/rest/v3/search/list"
+    },
+    {
+      "id": "linkedin",
+      "name": "LinkedIn",
+      "mode": "public_indexed_discovery",
+      "status": "indexed_search_verified",
+      "priorities": [
+        "career",
+        "training",
+        "business",
+        "professional events",
+        "technology"
+      ],
+      "searchHost": "linkedin.com",
+      "apiNote": "Use accessible indexed leads and verify on the organizer's site. No unauthorized automated scraping or copying of LinkedIn content.",
+      "documentation": "https://www.linkedin.com/legal/user-agreement"
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "mode": "public_indexed_discovery",
+      "status": "candidate",
+      "priorities": [
+        "time-sensitive announcements",
+        "launches",
+        "culture",
+        "technology"
+      ],
+      "searchHost": "x.com",
+      "apiNote": "API entitlement and commercial terms require confirmation before connecting."
+    },
+    {
+      "id": "reddit",
+      "name": "Reddit",
+      "mode": "public_indexed_discovery",
+      "status": "candidate",
+      "priorities": [
+        "community tips",
+        "hobbies",
+        "local discoveries",
+        "consumer comparisons"
+      ],
+      "searchHost": "reddit.com",
+      "apiNote": "Commercial API use requires separate agreement. Community claims must be checked independently.",
+      "documentation": "https://redditinc.com/policies/data-api-terms"
+    },
+    {
+      "id": "bluesky",
+      "name": "Bluesky",
+      "mode": "public_indexed_discovery",
+      "status": "api_candidate",
+      "priorities": [
+        "technology",
+        "culture",
+        "learning",
+        "community announcements"
+      ],
+      "searchHost": "bsky.app",
+      "apiNote": "Official public read endpoints are documented; evaluate use terms and rate limits before connecting. Not connected.",
+      "documentation": "https://endpoints.bsky.app/"
+    }
+  ],
+  "signals": {
+    "es": [
+      "preventa",
+      "apertura",
+      "últimas plazas",
+      "convocatoria",
+      "inscripción",
+      "entrada libre",
+      "descuento",
+      "liquidación",
+      "nueva ruta",
+      "oportunidad",
+      "beca",
+      "lanzamiento",
+      "pop-up",
+      "taller",
+      "cupo limitado",
+      "registro abierto",
+      "próximamente",
+      "edición limitada",
+      "fecha límite",
+      "gratuito"
+    ],
+    "en": [
+      "early bird",
+      "limited offer",
+      "new opening",
+      "registration open",
+      "call for applications",
+      "scholarship",
+      "free entry",
+      "launch",
+      "pop-up",
+      "workshop",
+      "limited seats",
+      "deadline",
+      "new route",
+      "release",
+      "sale"
+    ]
+  },
+  "queryStrategy": "Rotate each territory's topics with opportunity signals, city/country or digital reach, and recent date terms. Use platform-specific indexed searches where permitted. Prioritize public business/institution/organizer posts. Log blocked or unavailable sources separately from zero results.",
+  "candidateSchema": {
+    "required": [
+      "territory",
+      "scope",
+      "platform",
+      "sourcePostUrl",
+      "originalProviderUrl",
+      "headline",
+      "summary",
+      "whyOpportunity",
+      "advantages",
+      "risks",
+      "unknowns",
+      "steps",
+      "cta",
+      "reviewedAt",
+      "status"
+    ],
+    "optional": [
+      "postedAt",
+      "startsAt",
+      "deadlineDate",
+      "price",
+      "currency",
+      "availability"
+    ],
+    "statusValues": [
+      "discovered",
+      "needs_verification",
+      "verified_candidate",
+      "rejected",
+      "expired"
+    ],
+    "deduplicateBy": "Original provider URL, event/product identity, location and dates; multiple social signals may point to one candidate."
+  },
+  "guardrails": [
+    "No private account data, followers, DMs, precise user location or sensitive profiling.",
+    "No bypass of restrictions, CAPTCHAs, login walls or platform rate limits.",
+    "No republishing third-party posts, images or videos without appropriate rights; independently verify and summarize factual offer conditions.",
+    "No automatic publication, purchases, bookings, or contacts. Do not claim price, stock, discounts, deadlines or benefits that cannot be confirmed.",
+    "No paid service or API credentials activated."
+  ],
+  "automation": {
+    "name": "Radar editorial EDGE 360",
+    "cadence": "daily",
+    "delivery": "candidate queue in ChatGPT",
+    "nextScheduledDate": "2026-12-14",
+    "publishesAutomatically": false
+  }
+}
