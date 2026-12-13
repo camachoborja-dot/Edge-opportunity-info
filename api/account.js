@@ -46,11 +46,11 @@ const query=(table,params)=>'/rest/v1/'+table+'?'+new URLSearchParams(params).to
 const own=(user,fields)=>({user_id:'eq.'+user.id,select:fields});
 async function membership(s){return request('/rest/v1/rpc/edge_membership_status',{method:'POST',token:s.token,body:{}})}
 async function data(s){
- const [prefs,radars,saved,member,swipes]=await Promise.all([
+ const [prefs,radars,saved,member,swipes,contexts]=await Promise.all([
  request(query('edge_preferences',own(s.user,'categories,locale,timezone')),{token:s.token}),
  request(query('edge_radars',{...own(s.user,'id,category,query,enabled'),order:'created_at.asc',limit:'100'}),{token:s.token}),
- request(query('edge_saved',{...own(s.user,'opportunity_id'),order:'created_at.desc',limit:'200'}),{token:s.token}),membership(s),request(query('edge_swipes',{...own(s.user,'opportunity_id,category,decision,decided_at,interest_features'),order:'decided_at.desc',limit:'1000'}),{token:s.token})]);
- return {user:s.user,preferences:prefs[0]||null,radars:radars.map(r=>({...r,category:r.category||'Todas'})),savedIds:saved.map(x=>x.opportunity_id),membership:member,swipes:swipes.map(x=>({id:x.opportunity_id,category:x.category,decision:x.decision,at:x.decided_at,features:x.interest_features||null}))};
+ request(query('edge_saved',{...own(s.user,'opportunity_id'),order:'created_at.desc',limit:'200'}),{token:s.token}),membership(s),request(query('edge_swipes',{...own(s.user,'opportunity_id,category,decision,decided_at,interest_features'),order:'decided_at.desc',limit:'1000'}),{token:s.token}),request(query('edge_context_preferences',own(s.user,'city,mode,budget,use_time')),{token:s.token})]);
+ return {user:s.user,context:contexts[0]?{city:contexts[0].city,mode:contexts[0].mode,budget:contexts[0].budget,useTime:contexts[0].use_time}:null,preferences:prefs[0]||null,radars:radars.map(r=>({...r,category:r.category||'Todas'})),savedIds:saved.map(x=>x.opportunity_id),membership:member,swipes:swipes.map(x=>({id:x.opportunity_id,category:x.category,decision:x.decision,at:x.decided_at,features:x.interest_features||null}))};
 }
 const signupEnabled=()=>process.env.EDGE_SIGNUP_ENABLED==='true';
 const checkCredentials=b=>{
@@ -151,7 +151,14 @@ module.exports=async(req,res)=>{
    if(!Array.isArray(rows)||!rows[0]?.payload)throw new HttpError(403,'No hay acceso al archivo premium.');
    return res.status(200).json({archive:rows[0].payload});
   }
-  if(action==='swipe_set'||action==='swipe_remove'){
+  if(action==='context_set'){
+   const c=b.context;
+   if(!c||typeof c!=='object'||!['any','cdmx','puebla','guadalajara','monterrey','merida','queretaro','tijuana','madrid','barcelona','san-francisco'].includes(c.city)||!['auto','today','weekend','learn','opportunities','surprise'].includes(c.mode)||!['any','free','500','1500','5000'].includes(c.budget)||typeof c.useTime!=='boolean')throw new HttpError(400,'Elige preferencias de contexto válidas.');
+   await request(query('edge_context_preferences',{on_conflict:'user_id'}),{method:'POST',token:t,prefer:'resolution=merge-duplicates,return=minimal',body:{user_id:u.id,city:c.city,mode:c.mode,budget:c.budget,use_time:c.useTime,updated_at:new Date().toISOString()}});
+  }else if(action==='context_reset'){
+   if(b.confirm!==true)throw new HttpError(400,'Confirma el restablecimiento del contexto.');
+   await request(query('edge_context_preferences',{user_id:'eq.'+u.id}),{method:'DELETE',token:t,prefer:'return=minimal'});
+  }else if(action==='swipe_set'||action==='swipe_remove'){
    if(typeof b.id!=='string'||!/^(wb-|wbproc-|indep-|life-|hn-|lever-|gdelt-)[A-Za-z0-9._-]{1,220}$/.test(b.id))throw new HttpError(400,'Registro no válido.');
    if(action==='swipe_set'){
     if(!['like','pass'].includes(b.decision))throw new HttpError(400,'Elige Me interesa o No me interesa.');
