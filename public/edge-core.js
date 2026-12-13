@@ -3,7 +3,14 @@ const EdgeCore=(()=>{
 const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const matches=(x,q)=>!normalize(q)||normalize([x.title,x.category,x.signal,x.value,x.description,x.source].join(' ')).includes(normalize(q));
 const kind=x=>['OPEN POSITION','PROCUREMENT NOTICE','AUCTION NOTICE','AUTHORIZED LISTING','PRESALE','EVENT','NEW LISTING','PRICE DROP','UNDERVALUED','RARE FIND','TIME SENSITIVE','NEW ACCESS','OFF MARKET','ARBITRAGE'].includes(x.signal)?'opportunity':'signal';
-const currentProcurement=x=>!['PROCUREMENT NOTICE','AUCTION NOTICE'].includes(x?.signal)||(typeof x.deadlineDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.deadlineDate)&&x.deadlineDate>new Date().toISOString().slice(0,10)&&Number.isFinite(Date.parse(x.serverLastSeen))&&Date.now()-Date.parse(x.serverLastSeen)<=48*60*60*1000);
+const currentProcurement=x=>{
+ const life=typeof x?.id==='string'&&x.id.startsWith('life-'),timed=['PROCUREMENT NOTICE','AUCTION NOTICE'].includes(x?.signal);
+ if(!life&&!timed)return true;
+ const now=Date.now(),seen=Date.parse(x.serverLastSeen||'');
+ if(!Number.isFinite(seen)||seen>now+300000||now-seen>48*60*60*1000)return false;
+ if(life&&!x.deadlineDate)return true;
+ return typeof x.deadlineDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.deadlineDate)&&x.deadlineDate>new Date(now).toISOString().slice(0,10);
+};
 const valid=x=>x&&currentProcurement(x)&&typeof x.id==='string'&&x.id.length>0&&typeof x.title==='string'&&x.title.length>0&&!x.demo;
 const unique=rows=>[...new Map((Array.isArray(rows)?rows:[]).filter(valid).map(x=>[x.id,x])).values()];
 function ingest(rows,old={},at,baseline=false){
