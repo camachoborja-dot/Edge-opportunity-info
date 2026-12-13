@@ -299,6 +299,20 @@ try{
  await until(()=>evalJS('document.querySelector(".edge-context-button")?.textContent.includes("Para mí")'),'geographic context reset');
  geographyFixture=false;
  await evalJS('localStorage.removeItem("edge.swipes.v1");true');
+ // Explicit combinations do not depend on learned preferences; both tags must be on one card.
+ connectionFixture=true;
+ await page('/?view=mixes','!!document.querySelector("[data-mix-key]")');
+ await until(()=>evalJS('!!document.querySelector("[data-mix-key=\\"architecture+japanese-food\\"]:not(:disabled)")'),'reviewed cross-topic pair available');
+ assert.equal(await evalJS('!!document.querySelector("[data-mix-key=\\"architecture+architecture\\"]")'),false,'same topic never a pair');
+ await evalJS('document.querySelector("[data-mix-key=\\"architecture+japanese-food\\"]").click();true');
+ await until(()=>evalJS('document.querySelector("#swipeCard")?.textContent.includes("SMOKE: cross-interest fixture")'),'exact pair selected');
+ assert.ok(await evalJS('document.querySelector(".edge-context").textContent.includes("Combinación:")'),'combination reason');
+ await evalJS('document.querySelector("[data-swipe=like]").click();true');
+ await until(()=>evalJS('document.querySelector("#app").textContent.includes("Sin nuevos descubrimientos en esta combinación.")'),'shared swipe prevents repeat');
+ await evalJS('document.querySelector(".edge-empty [data-view=mixes]").click();true');
+ await until(()=>evalJS('!!document.querySelector("[data-mix-key=\\"architecture+japanese-food\\"]:disabled")'),'consumed pair disabled');
+ connectionFixture=false;
+ await evalJS('localStorage.removeItem("edge.swipes.v1");true');
  await page('/account.html','document.querySelector("#message")?.textContent.includes("Inicia sesión")');
  assert.equal(await evalJS('document.querySelector("#signupTab").disabled'),true);
  await page('/membership.html','document.querySelector("#message")?.textContent.includes("plan gratuito")');
