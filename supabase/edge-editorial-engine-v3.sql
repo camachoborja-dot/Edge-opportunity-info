@@ -32,7 +32,7 @@ $$;
 revoke all on function edge_admin_private.editorial_queue() from public,anon,authenticated,service_role;
 
 create function edge_admin_private.editorial_command(p_action text,p jsonb,actor uuid)
-returns jsonb language plpgsql security invoker set search_path='' as $
+returns jsonb language plpgsql security invoker set search_path='' as $$
 #variable_conflict use_variable
 declare
  c edge_admin_private.editorial_candidates%rowtype; raw_item jsonb; raw_brief jsonb;
