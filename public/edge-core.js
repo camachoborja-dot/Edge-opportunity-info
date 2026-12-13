@@ -106,13 +106,70 @@ function learningProfile(input,rows=[],now=Date.now()){
  const favoriteTopics=[...p.topics].filter(([,s])=>affinity(s)>0).sort((a,b)=>affinity(b[1])-affinity(a[1])||b[1].likes-a[1].likes||a[0].localeCompare(b[0])).map(([id,s])=>({id,label:INTEREST_TOPICS[id],likes:s.likes,passes:s.passes,affinity:affinity(s)}));
  return {...p,favoriteTopics};
 }
+// EDGE Context 2.4 — optional explicit settings and source-grounded content metadata.
+const CONTEXT_CITIES={any:['Sin ciudad preferida',null],cdmx:['Ciudad de México','America/Mexico_City'],puebla:['Puebla','America/Mexico_City'],guadalajara:['Guadalajara','America/Mexico_City'],monterrey:['Monterrey','America/Monterrey'],merida:['Mérida','America/Merida'],queretaro:['Querétaro','America/Mexico_City'],tijuana:['Tijuana','America/Tijuana'],madrid:['Madrid','Europe/Madrid'],barcelona:['Barcelona','Europe/Madrid'],'san-francisco':['San Francisco','America/Los_Angeles']};
+const CONTEXT_MODES={auto:'Para mí',today:'Planes de hoy',weekend:'Fin de semana',learn:'Aprender algo',opportunities:'Oportunidades',surprise:'Sorpréndeme'};
+const CONTEXT_BUDGETS={any:'Sin preferencia',free:'Gratis',500:'Hasta $500 MXN',1500:'Hasta $1,500 MXN',5000:'Hasta $5,000 MXN'};
+function contextSettings(v={}){
+ if(!v||typeof v!=='object')v={};
+ return {city:Object.hasOwn(CONTEXT_CITIES,v.city)?v.city:'any',mode:Object.hasOwn(CONTEXT_MODES,v.mode)?v.mode:'auto',budget:Object.hasOwn(CONTEXT_BUDGETS,v.budget)?v.budget:'any',useTime:v.useTime!==false};
+}
+const validDay=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+const shiftDay=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
+function contextClock(now,c){
+ const cfg=contextSettings(c),tz=CONTEXT_CITIES[cfg.city][1];
+ const opt={year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23',weekday:'short'};
+ if(tz)opt.timeZone=tz;
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',opt).formatToParts(new Date(now)).map(x=>[x.type,x.value]));
+ const date=parts.year+'-'+parts.month+'-'+parts.day,h=Number(parts.hour),dow=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(parts.weekday);
+ const weekend=dow===0||dow===6,weekStart=shiftDay(date,dow===0?-1:6-dow);
+ return {date,hour:h,daypart:h<6?'night':h<12?'morning':h<18?'afternoon':'evening',weekend,weekStart,weekEnd:shiftDay(weekStart,1)};
+}
+function contextFeatures(x){
+ const v=x?.editorial?.contextFeatures;if(!v||typeof v!=='object')return null;
+ const cities=[...new Set((Array.isArray(v.cities)?v.cities:[]).filter(t=>typeof t==='string'&&t!=='any'&&Object.hasOwn(CONTEXT_CITIES,t)))].slice(0,6);
+ const startsOn=validDay(v.startsOn)?v.startsOn:null,endsOn=validDay(v.endsOn)&&startsOn&&v.endsOn>=startsOn?v.endsOn:null;
+ const c=v.cost,cost=c&&c.status==='published'&&c.currency==='MXN'&&['entry','course','activity','meal'].includes(c.basis)&&typeof c.amount==='number'&&Number.isFinite(c.amount)&&c.amount>=0&&c.amount<=10000000?{amount:c.amount,basis:c.basis}:null;
+ return {cities,startsOn,endsOn,cost};
+}
+const planDesks=new Set(['food','culture','sports','nature','family','community','hobbies','travel','wellbeing']);
+const learnDesks=new Set(['learning','technology','hobbies']);
+const opportunityDesks=new Set(['career','business','money','assets','mobility','shopping','collecting']);
+function contextFit(x,c,clock){
+ const cfg=contextSettings(c),f=itemFeatures(x),v=contextFeatures(x),desk=f?.desk, reasons=[];let score=0;
+ const local=cfg.city!=='any'&&v?.cities.includes(cfg.city);
+ if(local){score+=.34;reasons.push('En '+CONTEXT_CITIES[cfg.city][0])}
+ else if(cfg.city!=='any'&&v?.cities.length&&f?.scope==='local')score-=.22;
+ const overlap=(from,to)=>!!(v?.startsOn&&v.endsOn&&v.startsOn<=to&&v.endsOn>=from);
+ const today=overlap(clock.date,clock.date),weekend=overlap(clock.weekStart,clock.weekEnd);
+ if(cfg.mode==='today'||cfg.mode==='weekend'){
+  if(planDesks.has(desk))score+=.18;
+  if(cfg.mode==='today'&&today){score+=.34;reasons.push('Fecha anunciada para hoy')}
+  if(cfg.mode==='weekend'&&weekend){score+=.34;reasons.push('Fecha anunciada para el fin de semana')}
+  if(v?.startsOn&&v.endsOn&&!(cfg.mode==='today'?today:weekend))score-=.12;
+ }else if(cfg.mode==='learn'&&learnDesks.has(desk)){score+=.34;reasons.push('Para aprender algo')}
+ else if(cfg.mode==='opportunities'&&opportunityDesks.has(desk)){score+=.28;reasons.push('Relacionado con tus oportunidades')}
+ if(cfg.budget!=='any'&&v?.cost){
+  const max=cfg.budget==='free'?0:Number(cfg.budget);
+  if(v.cost.amount<=max){score+=.25;reasons.push(v.cost.amount===0?'Acceso gratuito anunciado':'Coste publicado dentro de tu presupuesto')}
+  else score-=.26;
+ }
+ if(cfg.useTime&&cfg.mode==='auto'){
+  if(clock.weekend||clock.daypart==='evening'){if(planDesks.has(desk))score+=.12}
+  else if(clock.daypart==='morning'){if(learnDesks.has(desk)||opportunityDesks.has(desk))score+=.10}
+  else if(clock.daypart==='afternoon'){if(desk==='food'||desk==='culture'||desk==='business')score+=.07}
+ }
+ return {score,reasons,local};
+}
+
 const discoveryCycle=['direct','related','direct','explore','direct','related','direct','explore','related','direct'];
-function learningRank(rows,input,{interests=[],cat='Todas',q='',currentId=null,now=Date.now()}={}){
+function learningRank(rows,input,{interests=[],cat='Todas',q='',currentId=null,now=Date.now(),context=null}={}){
  const p=learningProfile(input,rows,now),seen=new Set(p.decisions.map(x=>x.id));
  const candidates=unique(rows).filter(x=>!seen.has(x.id)&&(cat==='Todas'||x.category===cat)&&matches(x,q));
  if(!candidates.length)return [];
  const order=new Map(balanced(candidates).map((x,i)=>[x.id,i]));
- const slot=p.decisions.length===0?'cold':discoveryCycle[p.decisions.length%discoveryCycle.length];
+ const cfg=context?contextSettings(context):null,clock=cfg?contextClock(now,cfg):null;
+ const slot=cfg?.mode==='surprise'?'explore':p.decisions.length===0?'cold':discoveryCycle[p.decisions.length%discoveryCycle.length];
  const entries=candidates.map(x=>{
   const f=itemFeatures(x),topicScores=(f?.topics||[]).map(t=>({id:t,value:affinity(p.topics.get(t))})).sort((a,b)=>b.value-a.value);
   const positive=topicScores.filter(t=>t.value>0),topic=topicScores.length?topicScores.reduce((a,t)=>a+t.value,0)/topicScores.length:0;
@@ -126,10 +183,11 @@ function learningRank(rows,input,{interests=[],cat='Todas',q='',currentId=null,n
   const direct=positive.length>0||desk>0||category>0||explicit;
   const related=!direct&&(dim>0||type>0);
   const bucket=direct?'direct':related?'related':'explore';
-  return {item:x,bucket,slot,score:score-repeat,topic:positive[0]?.id||null,desk:f?.desk||null,deskAffinity:desk,type:f?.type||null,typeAffinity:type,categoryAffinity:category,explicit,exposure:f?exposure:catExposure,repeat,order:order.get(x.id)};
+  const fit=cfg?contextFit(x,cfg,clock):{score:0,reasons:[]};
+  return {item:x,bucket,slot,score:score-repeat+fit.score,contextFit:fit,topic:positive[0]?.id||null,desk:f?.desk||null,deskAffinity:desk,type:f?.type||null,typeAffinity:type,categoryAffinity:category,explicit,exposure:f?exposure:catExposure,repeat,order:order.get(x.id)};
  });
  const primary=e=>slot==='cold'?0:e.bucket===slot?0:slot==='direct'?(e.bucket==='related'?1:2):slot==='related'?(e.bucket==='direct'?1:2):(e.bucket==='related'?1:2);
- entries.sort((a,b)=>primary(a)-primary(b)||(slot==='explore'?(a.exposure-b.exposure||a.repeat-b.repeat):b.score-a.score)||a.order-b.order);
+ entries.sort((a,b)=>primary(a)-primary(b)||(slot==='explore'?(a.exposure-b.exposure||b.contextFit.score-a.contextFit.score||a.repeat-b.repeat):b.score-a.score)||a.order-b.order);
  const i=currentId?entries.findIndex(x=>x.item.id===currentId):-1;
  if(i>0)entries.unshift(entries.splice(i,1)[0]);
  return entries;
@@ -139,7 +197,8 @@ function interestReason(x,rows,input,opts={}){
  const e=learningRank(rows,input,{...opts,currentId:x.id}).find(r=>r.item.id===x.id);
  if(!e)return 'Una posibilidad para descubrir';
  if(opts.cat&&opts.cat!=='Todas')return 'Explorando tu selección';
- if(e.slot==='explore'&&e.bucket==='explore')return 'Descubrimiento inesperado';
+ if(e.slot==='explore'&&e.bucket==='explore')return 'Descubrimiento inesperado'+(e.contextFit.reasons[0]?' · '+e.contextFit.reasons[0]:'');
+ if(e.contextFit.reasons.length)return e.contextFit.reasons.slice(0,2).join(' · ');
  if(e.topic)return 'Afinidad: '+INTEREST_TOPICS[e.topic];
  if(e.deskAffinity>0&&e.desk)return 'Afinidad: '+INTEREST_DESKS[e.desk];
  if(e.explicit)return 'Un mercado que seleccionaste';
@@ -148,6 +207,6 @@ function interestReason(x,rows,input,opts={}){
  if(e.categoryAffinity>0)return 'Relacionado con tus elecciones anteriores';
  return 'Explora algo diferente';
 }
-return {normalize,matches,kind,unique,ingest,select,radarMatches,describe,scoreOf,swipeDecisions,swipeProfile,swipeQueue,lifeDimension,interestFeatures,itemFeatures,learningProfile,learningRank,interestReason};
+return {normalize,matches,kind,unique,ingest,select,radarMatches,describe,scoreOf,swipeDecisions,swipeProfile,swipeQueue,lifeDimension,interestFeatures,itemFeatures,learningProfile,learningRank,interestReason,contextSettings,contextClock,contextFeatures,contextFit,contextCities:CONTEXT_CITIES,contextModes:CONTEXT_MODES,contextBudgets:CONTEXT_BUDGETS};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=EdgeCore;
