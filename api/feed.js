@@ -18,8 +18,7 @@ const db=require('../lib/edge-db');
 module.exports=async(req,res)=>{
  if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'GET only'})}
  try{
-  if(db.config()){const snapshot=await db.read();res.setHeader('Cache-Control','s-maxage=60, stale-while-revalidate=60');return res.status(200).json(snapshot)}
-  res.setHeader('Cache-Control','s-maxage=300, stale-while-revalidate=600');return res.status(200).json({...await feed(),storage:'live'});
+  const snapshot=await db.readPublicSnapshot();res.setHeader('Cache-Control','s-maxage=60, stale-while-revalidate=60');return res.status(200).json(snapshot);
  }catch(e){res.setHeader('Cache-Control','no-store');return res.status(503).json({error:'EDGE database temporarily unavailable'})}
 };
 module.exports.feed=feed;
