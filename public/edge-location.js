@@ -1,7 +1,7 @@
-/* EDGE Location 3.3 — user-initiated device location, resolved locally.
+/* EDGE Location 3.4 — optional, user-initiated device location, resolved locally.
  * Approximate public city reference points, not administrative boundaries.
  * Mexico reference centers: https://www.geodatos.net/en/coordinates/mexico
- * No reverse-geocoding request, telemetry, storage of coordinates, or background tracking.
+ * No reverse-geocoding request, telemetry, persistent storage of coordinates, or background tracking.
  */
 const EdgeLocation=(()=>{
  const areas=Object.freeze({
@@ -26,14 +26,22 @@ const EdgeLocation=(()=>{
   if(matches.length>1&&matches[1].d-matches[0].d<=2*accuracy/1000+4)return {status:'uncertain'};
   return {status:'suggested',city:matches[0].city};
  }
- function request(nav,secure=true){
+ // Coarse location is returned ONLY for an explicit Nearby request, for transient in-memory use.
+ function coarsePoint(coords,city,now=Date.now()){
+  if(suggestCity(coords).city!==city||!Number.isFinite(coords?.accuracy)||coords.accuracy>1500)return null;
+  const lat=Math.round(coords.latitude*100)/100,lon=Math.round(coords.longitude*100)/100;
+  // Conservative bound: reported accuracy plus displacement from rounding.
+  const uncertaintyKm=coords.accuracy/1000+distance(coords.latitude,coords.longitude,lat,lon)+.05;
+  return {city,lat,lon,uncertaintyKm,expiresAt:now+30*60*1000};
+ }
+ function request(nav,secure=true,{nearby=false}={}){
   return new Promise(resolve=>{
    if(!secure||typeof nav?.geolocation?.getCurrentPosition!=='function'){resolve({status:'unavailable'});return}
    try{
-    nav.geolocation.getCurrentPosition(p=>resolve(suggestCity(p?.coords)),e=>resolve({status:e?.code===1?'denied':e?.code===3?'timeout':'unavailable'}),{enableHighAccuracy:false,maximumAge:60000,timeout:10000});
+    nav.geolocation.getCurrentPosition(p=>{const result=suggestCity(p?.coords);if(nearby&&result.status==='suggested'){const point=coarsePoint(p.coords,result.city);resolve({...result,point});}else resolve(result)},e=>resolve({status:e?.code===1?'denied':e?.code===3?'timeout':'unavailable'}),{enableHighAccuracy:nearby,maximumAge:nearby?0:60000,timeout:12000});
    }catch{resolve({status:'unavailable'})}
   });
  }
- return {suggestCity,request};
+ return {suggestCity,request,coarsePoint};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=EdgeLocation;
