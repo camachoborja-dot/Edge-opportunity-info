@@ -162,14 +162,54 @@ function contextFit(x,c,clock){
  return {score,reasons,local};
 }
 
+// EDGE Serendipity 2.5. Editorial families group closely related labels so synonyms do not create false connections.
+const TOPIC_FAMILIES={"restaurants":"food","japanese-food":"food","cafes":"food","gastronomy":"food","fine-dining":"food","rentals":"housing","furnished":"housing","housing":"housing","real-estate":"housing","architecture":"design","interior-design":"design","design":"design","air-travel":"travel","beaches":"travel","city-breaks":"travel","international-travel":"travel","boutique-hotels":"travel","nature-travel":"travel","live-music":"music","jazz":"music","cinema":"culture","museums":"culture","exhibitions":"culture","books":"culture","astronomy":"science","environment":"science","water":"science","workshops":"learning","language-learning":"learning","training":"learning","courses-online":"learning","ai":"technology","automation":"technology","software":"technology","data":"technology","gadgets":"technology","photography":"creative","creative-projects":"creative","running":"sports","cycling":"sports","football":"sports","tennis":"sports","outdoors":"nature","pets":"animals","volunteering":"community","community-events":"community","live-events":"community","fashion":"style","watches":"style","vehicles":"assets","auctions":"assets","price-comparison":"consumption","consumer-tools":"consumption","personal-finance":"consumption","retail":"consumption","professional-events":"business","business-services":"business","public-contracts":"business"};
+function connectionWitnesses(decisions,now){
+ const out=new Map();
+ // Only persisted, explicit likes with a reliable date count. Legacy records without labels do not.
+ for(const d of decisions){
+  const f=d.features,t=Date.parse(d.at||''),age=(now-t)/86400000;
+  if(d.decision!=='like'||!f||!Number.isFinite(t)||age<-(5/1440)||age>90)continue;
+  const weight=Math.pow(.5,Math.max(0,age)/45);
+  for(const topic of f.topics){
+   const deskMap=out.get(topic)||new Map(),prior=deskMap.get(f.desk);
+   if(!prior||weight>prior.weight)deskMap.set(f.desk,{id:d.id,desk:f.desk,weight});
+   out.set(topic,deskMap);
+  }
+ }
+ return out;
+}
+function connectionEvidence(x,p,witnesses,now){
+ const b=x?.editorial,f=itemFeatures(x),seen=Date.parse(x?.serverLastSeen||''),reviewed=Date.parse(b?.reviewedAt||''),expires=Date.parse(b?.expiresAt||'');
+ if(!f||x.demo||b?.version!=='1.0'||b.economicEvidence!=='not_verified'||!Number.isFinite(seen)||seen>now+300000||now-seen>172800000||!(reviewed<=now&&expires>now))return null;
+ if(!['headline','summary','whyOpportunity','audience','cta','basis'].every(k=>typeof b[k]==='string'&&b[k].trim())||!['advantages','risks','unknowns','steps'].every(k=>Array.isArray(b[k])&&b[k].length&&b[k].every(t=>typeof t==='string'&&t.trim())))return null;
+ const viable=f.topics.filter(t=>TOPIC_FAMILIES[t]&&affinity(p.topics.get(t))>=.08&&witnesses.has(t));
+ let best=null;
+ for(let i=0;i<viable.length;i++)for(let j=i+1;j<viable.length;j++){
+  const a=viable[i],b=viable[j];
+  if(TOPIC_FAMILIES[a]===TOPIC_FAMILIES[b])continue;
+  for(const wa of witnesses.get(a).values())for(const wb of witnesses.get(b).values()){
+   if(wa.id===wb.id||wa.desk===wb.desk)continue;
+   const strength=(affinity(p.topics.get(a))+affinity(p.topics.get(b)))/2;
+   const score=strength*(.5+.25*(wa.weight+wb.weight));
+   if(!best||score>best.strength)best={topics:[a,b],labels:[INTEREST_TOPICS[a],INTEREST_TOPICS[b]],strength:score};
+  }
+ }
+ return best;
+}
+function serendipityMatch(x,input,{now=Date.now()}={}){
+ const p=learningProfile(input,[],now);
+ return connectionEvidence(x,p,connectionWitnesses(p.decisions,now),now);
+}
 const discoveryCycle=['direct','related','direct','explore','direct','related','direct','explore','related','direct'];
-function learningRank(rows,input,{interests=[],cat='Todas',q='',currentId=null,now=Date.now(),context=null}={}){
+function learningRank(rows,input,{interests=[],cat='Todas',q='',currentId=null,now=Date.now(),context=null,connectionsOnly=false}={}){
  const p=learningProfile(input,rows,now),seen=new Set(p.decisions.map(x=>x.id));
  const candidates=unique(rows).filter(x=>!seen.has(x.id)&&(cat==='Todas'||x.category===cat)&&matches(x,q));
  if(!candidates.length)return [];
  const order=new Map(balanced(candidates).map((x,i)=>[x.id,i]));
  const cfg=context?contextSettings(context):null,clock=cfg?contextClock(now,cfg):null;
- const slot=cfg?.mode==='surprise'?'explore':p.decisions.length===0?'cold':discoveryCycle[p.decisions.length%discoveryCycle.length];
+ const slot=connectionsOnly?'connection':cfg?.mode==='surprise'?'explore':p.decisions.length===0?'cold':discoveryCycle[p.decisions.length%discoveryCycle.length];
+ const witnesses=connectionWitnesses(p.decisions,now);
  const entries=candidates.map(x=>{
   const f=itemFeatures(x),topicScores=(f?.topics||[]).map(t=>({id:t,value:affinity(p.topics.get(t))})).sort((a,b)=>b.value-a.value);
   const positive=topicScores.filter(t=>t.value>0),topic=topicScores.length?topicScores.reduce((a,t)=>a+t.value,0)/topicScores.length:0;
@@ -184,18 +224,21 @@ function learningRank(rows,input,{interests=[],cat='Todas',q='',currentId=null,n
   const related=!direct&&(dim>0||type>0);
   const bucket=direct?'direct':related?'related':'explore';
   const fit=cfg?contextFit(x,cfg,clock):{score:0,reasons:[]};
-  return {item:x,bucket,slot,score:score-repeat+fit.score,contextFit:fit,topic:positive[0]?.id||null,desk:f?.desk||null,deskAffinity:desk,type:f?.type||null,typeAffinity:type,categoryAffinity:category,explicit,exposure:f?exposure:catExposure,repeat,order:order.get(x.id)};
+  const connection=connectionEvidence(x,p,witnesses,now),connectionBoost=connection&&slot!=='explore'?Math.min(.20,.08+connection.strength*.25):0;
+  return {item:x,bucket,slot,connection,score:score-repeat+fit.score+connectionBoost,contextFit:fit,topic:positive[0]?.id||null,desk:f?.desk||null,deskAffinity:desk,type:f?.type||null,typeAffinity:type,categoryAffinity:category,explicit,exposure:f?exposure:catExposure,repeat,order:order.get(x.id)};
  });
- const primary=e=>slot==='cold'?0:e.bucket===slot?0:slot==='direct'?(e.bucket==='related'?1:2):slot==='related'?(e.bucket==='direct'?1:2):(e.bucket==='related'?1:2);
- entries.sort((a,b)=>primary(a)-primary(b)||(slot==='explore'?(a.exposure-b.exposure||b.contextFit.score-a.contextFit.score||a.repeat-b.repeat):b.score-a.score)||a.order-b.order);
- const i=currentId?entries.findIndex(x=>x.item.id===currentId):-1;
- if(i>0)entries.unshift(entries.splice(i,1)[0]);
- return entries;
+ const primary=e=>slot==='cold'||slot==='connection'?0:slot==='related'&&e.connection?0:e.bucket===slot?0:slot==='direct'?(e.bucket==='related'?1:2):slot==='related'?(e.bucket==='direct'?1:2):(e.bucket==='related'?1:2);
+ const ranked=connectionsOnly?entries.filter(e=>e.connection):entries;
+ ranked.sort((a,b)=>primary(a)-primary(b)||(slot==='explore'?(a.exposure-b.exposure||b.contextFit.score-a.contextFit.score||a.repeat-b.repeat):b.score-a.score)||a.order-b.order);
+ const i=currentId?ranked.findIndex(x=>x.item.id===currentId):-1;
+ if(i>0)ranked.unshift(ranked.splice(i,1)[0]);
+ return ranked;
 }
 function swipeQueue(rows,input,opts={}){return learningRank(rows,input,opts).map(e=>e.item)}
 function interestReason(x,rows,input,opts={}){
  const e=learningRank(rows,input,{...opts,currentId:x.id}).find(r=>r.item.id===x.id);
  if(!e)return 'Una posibilidad para descubrir';
+ if(e.connection)return 'Conecta tus gustos: '+e.connection.labels.join(' + ');
  if(opts.cat&&opts.cat!=='Todas')return 'Explorando tu selección';
  if(e.slot==='explore'&&e.bucket==='explore')return 'Descubrimiento inesperado'+(e.contextFit.reasons[0]?' · '+e.contextFit.reasons[0]:'');
  if(e.contextFit.reasons.length)return e.contextFit.reasons.slice(0,2).join(' · ');
@@ -207,6 +250,6 @@ function interestReason(x,rows,input,opts={}){
  if(e.categoryAffinity>0)return 'Relacionado con tus elecciones anteriores';
  return 'Explora algo diferente';
 }
-return {normalize,matches,kind,unique,ingest,select,radarMatches,describe,scoreOf,swipeDecisions,swipeProfile,swipeQueue,lifeDimension,interestFeatures,itemFeatures,learningProfile,learningRank,interestReason,contextSettings,contextClock,contextFeatures,contextFit,contextCities:CONTEXT_CITIES,contextModes:CONTEXT_MODES,contextBudgets:CONTEXT_BUDGETS};
+return {normalize,matches,kind,unique,ingest,select,radarMatches,describe,scoreOf,swipeDecisions,swipeProfile,swipeQueue,lifeDimension,interestFeatures,itemFeatures,learningProfile,learningRank,interestReason,contextSettings,contextClock,contextFeatures,contextFit,contextCities:CONTEXT_CITIES,contextModes:CONTEXT_MODES,contextBudgets:CONTEXT_BUDGETS,serendipityMatch,topicFamilies:TOPIC_FAMILIES};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=EdgeCore;
