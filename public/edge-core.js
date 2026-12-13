@@ -49,6 +49,37 @@ function select(rows,{cat='Todas',q='',type='all',sort='balanced'}={}){
 }
 const radarMatches=(rows,radars)=>unique(rows).filter(x=>(Array.isArray(radars)?radars:[]).some(r=>(r.category==='Todas'||r.category===x.category)&&matches(x,r.query)));
 const describe=x=>{switch(kind(x)){case 'opportunity':return x.signal==='OPEN POSITION'?'Vacante publicada. Puedes revisar sus requisitos y postularte en el portal original.':x.signal==='AUCTION NOTICE'?'Subasta anunciada por la autoridad organizadora. Consulta inscripción, garantía y condiciones del lote.':x.signal==='PROCUREMENT NOTICE'?'Aviso de contratación. Confirma requisitos, elegibilidad y cierre en la fuente oficial.':x.signal==='PRESALE'?'Preventa publicada. Comprueba requisitos, vigencia y precio final.':'Oferta o acceso publicado. Verifica disponibilidad, costes y condiciones en la fuente.';default:return x.signal==='ECONOMIC DATA'||x.signal==='OFFICIAL DATA'?'Dato de contexto para comprender el mercado. No es una oportunidad de compra por sí mismo.':x.signal==='NEW PRODUCT'?'Proyecto que puede inspirar una investigación de mercado. La atención recibida no demuestra ventas ni demanda en México.':'Señal informativa que requiere investigación adicional antes de actuar.'}};
-return {normalize,matches,kind,unique,ingest,select,radarMatches,describe,scoreOf};
+// Explicit preferences only; no sensitive profiling and no inference of purchase intent.
+function swipeDecisions(input){
+ const map=new Map();
+ for(const x of Array.isArray(input)?input:[]){
+  if(x&&typeof x.id==='string'&&x.id.length<=250&&typeof x.category==='string'&&['like','pass'].includes(x.decision)&&!map.has(x.id))map.set(x.id,{id:x.id,category:x.category,decision:x.decision,at:typeof x.at==='string'?x.at:''});
+ }
+ return [...map.values()].slice(0,1000);
+}
+function swipeProfile(input){
+ const decisions=swipeDecisions(input),stats=new Map();
+ for(const x of decisions){const s=stats.get(x.category)||{likes:0,passes:0};s[x.decision==='like'?'likes':'passes']++;stats.set(x.category,s)}
+ return {decisions,stats,likes:decisions.filter(x=>x.decision==='like').length,passes:decisions.filter(x=>x.decision==='pass').length};
+}
+function swipeQueue(rows,input,{interests=[],cat='Todas',q='',currentId=null}={}){
+ const p=swipeProfile(input),seen=new Set(p.decisions.map(x=>x.id));
+ const candidates=unique(rows).filter(x=>!seen.has(x.id)&&(cat==='Todas'||x.category===cat)&&matches(x,q));
+ if(!candidates.length)return [];
+ const affinity=c=>{const s=p.stats.get(c)||{likes:0,passes:0};return (s.likes-s.passes)/(s.likes+s.passes+3)+(interests.includes(c)?0.16:0)};
+ const exposure=c=>{const s=p.stats.get(c)||{likes:0,passes:0};return s.likes+s.passes};
+ // At least every fourth choice favors a less explored market, while inventory allows.
+ // This is a transparent heuristic, not an economic score or ML prediction.
+ const explore=p.decisions.length%4===3;
+ const initial=balanced(candidates),index=new Map(initial.map((x,i)=>[x.id,i]));
+ candidates.sort((a,b)=>{
+  const pref=explore?exposure(a.category)-exposure(b.category):affinity(b.category)-affinity(a.category);
+  return pref||index.get(a.id)-index.get(b.id);
+ });
+ const i=currentId?candidates.findIndex(x=>x.id===currentId):-1;
+ if(i>0)candidates.unshift(candidates.splice(i,1)[0]);
+ return candidates;
+}
+return {normalize,matches,kind,unique,ingest,select,radarMatches,describe,scoreOf,swipeDecisions,swipeProfile,swipeQueue};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=EdgeCore;
