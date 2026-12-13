@@ -1,0 +1,30 @@
+name: EDGE launch smoke
+on:
+  push:
+    branches: [mvp-v0-3-database]
+    paths:
+      - 'public/**'
+      - 'api/**'
+      - 'lib/**'
+      - 'tests/launch-browser-smoke.mjs'
+      - '.github/workflows/edge-launch-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run local Chromium smoke test
+        shell: bash
+        run: |
+          node --version
+          if ! node -e 'process.exit(typeof WebSocket === "function" ? 0 : 1)'; then
+            source "$NVM_DIR/nvm.sh"
+            nvm use 22
+          fi
+          node tests/launch-browser-smoke.mjs
