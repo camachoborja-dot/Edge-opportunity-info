@@ -101,7 +101,7 @@ function learningProfile(input,rows=[],now=Date.now()){
   addSignal(p.categories,d.category,d.decision,w);
   addSignal(p.dimensions,lifeDimension(d.category),d.decision,w);
   if(f){addSignal(p.desks,f.desk,d.decision,w);addSignal(p.types,f.type,d.decision,w);for(const t of f.topics)addSignal(p.topics,t,d.decision,w)}
-  if(p.recent.length<4)p.recent.push({category:d.category,desk:f?.desk||null,dimension:lifeDimension(d.category)});
+  if(p.recent.length<4)p.recent.push({category:d.category,desk:f?.desk||null,dimension:lifeDimension(d.category),type:f?.type||null,topics:f?.topics||[]});
  }
  const favoriteTopics=[...p.topics].filter(([,s])=>affinity(s)>0).sort((a,b)=>affinity(b[1])-affinity(a[1])||b[1].likes-a[1].likes||a[0].localeCompare(b[0])).map(([id,s])=>({id,label:INTEREST_TOPICS[id],likes:s.likes,passes:s.passes,affinity:affinity(s)}));
  return {...p,favoriteTopics};
@@ -318,10 +318,44 @@ function anticipationInfo(x,now=Date.now()){
  return null;
 }
 
+// EDGE Combinations: two independent editorial topics must both exist on the SAME item.
+// No inferred tags, invented experiences, or user profile data are required.
+function mixTopics(key){
+ if(typeof key!=='string'||key.length>100)return null;
+ const a=key.split('+');
+ if(a.length!==2||a[0]===a[1]||!a.every(t=>Object.hasOwn(TOPIC_FAMILIES,t))||TOPIC_FAMILIES[a[0]]===TOPIC_FAMILIES[a[1]])return null;
+ return a.sort();
+}
+function mixPairs(x){
+ const topics=itemFeatures(x)?.topics||[],out=[];
+ for(let i=0;i<topics.length;i++)for(let j=i+1;j<topics.length;j++){
+  const pair=mixTopics([topics[i],topics[j]].sort().join('+'));
+  if(pair)out.push({key:pair.join('+'),topics:pair,label:pair.map(t=>INTEREST_TOPICS[t]).join(' + ')});
+ }
+ return out;
+}
+function mixMatches(x,key){
+ const a=mixTopics(key),topics=itemFeatures(x)?.topics||[];
+ return !!a&&a.every(t=>topics.includes(t));
+}
+function combinationCounts(rows,input=[],context={}){
+ const seen=new Set(swipeDecisions(input).map(d=>d.id)),groups=new Map(),cfg=contextSettings(context);
+ for(const x of unique(rows)){
+  const geo=geographicRelation(x,cfg);
+  if(!geographicAllowed(geo,cfg))continue;
+  for(const pair of mixPairs(x)){
+   const g=groups.get(pair.key)||{...pair,count:0,unseen:0,local:0,localUnseen:0};
+   g.count++;if(!seen.has(x.id))g.unseen++;
+   if(geo.kind==='local'){g.local++;if(!seen.has(x.id))g.localUnseen++}
+   groups.set(pair.key,g);
+  }
+ }
+ return [...groups.values()].sort((a,b)=>b.localUnseen-a.localUnseen||b.unseen-a.unseen||b.count-a.count||a.label.localeCompare(b.label,'es'));
+}
 const discoveryCycle=['direct','related','direct','explore','direct','related','direct','explore','related','direct'];
-function learningRank(rows,input,{interests=[],cat='Todas',q='',currentId=null,now=Date.now(),context=null,connectionsOnly=false,earlyOnly=false,nearbyOnly=false,nearbyPoint=null,nearbyRadius=10,areaKey=''}={}){
+function learningRank(rows,input,{interests=[],cat='Todas',q='',currentId=null,now=Date.now(),context=null,connectionsOnly=false,earlyOnly=false,nearbyOnly=false,nearbyPoint=null,nearbyRadius=10,areaKey='',mixKey=''}={}){
  const p=learningProfile(input,rows,now),seen=new Set(p.decisions.map(x=>x.id));
- const candidates=unique(rows).filter(x=>!seen.has(x.id)&&(cat==='Todas'||x.category===cat)&&matches(x,q));
+ const candidates=unique(rows).filter(x=>!seen.has(x.id)&&(cat==='Todas'||x.category===cat)&&matches(x,q)&&(!mixKey||mixMatches(x,mixKey)));
  if(!candidates.length)return [];
  const order=new Map(balanced(candidates).map((x,i)=>[x.id,i]));
  const cfg=context?contextSettings(context):null,clock=cfg?contextClock(now,cfg):null;
@@ -336,7 +370,10 @@ function learningRank(rows,input,{interests=[],cat='Todas',q='',currentId=null,n
   const exposure=(p.desks.get(f?.desk)?.likes||0)+(p.desks.get(f?.desk)?.passes||0);
   const catExposure=(p.categories.get(x.category)?.likes||0)+(p.categories.get(x.category)?.passes||0);
   const recent=p.recent.filter(r=>f?.desk?r.desk===f.desk:r.dimension===dimension).length;
-  const repeat=cat==='Todas'?(recent*.055+(p.recent[0]&&(f?.desk?p.recent[0].desk===f.desk:p.recent[0].dimension===dimension)?.10:0)):0;
+  const last=p.recent[0],families=new Set((f?.topics||[]).map(t=>TOPIC_FAMILIES[t]));
+  const sameFamily=!!last?.topics?.some(t=>families.has(TOPIC_FAMILIES[t]));
+  const sameType=!!f?.type&&last?.type===f.type;
+  const repeat=cat==='Todas'&&!mixKey?(recent*.055+(last&&(f?.desk?last.desk===f.desk:last.dimension===dimension)?.10:0)+(sameFamily?.055:0)+(sameType?.025:0)):0;
   const direct=positive.length>0||desk>0||category>0||explicit;
   const related=!direct&&(dim>0||type>0);
   const bucket=direct?'direct':related?'related':'explore';
@@ -358,6 +395,7 @@ function swipeQueue(rows,input,opts={}){return learningRank(rows,input,opts).map
 function interestReason(x,rows,input,opts={}){
  const e=learningRank(rows,input,{...opts,currentId:x.id}).find(r=>r.item.id===x.id);
  if(!e)return 'Una posibilidad para descubrir';
+ if(opts.mixKey&&mixMatches(x,opts.mixKey))return 'Combinación: '+mixTopics(opts.mixKey).map(t=>INTEREST_TOPICS[t]).join(' + ');
  if(opts.nearbyOnly&&e.nearby)return e.nearby.label;
  if(opts.context&&contextSettings(opts.context).geoScope==='city'&&e.geo.kind==='local')return 'En tu ciudad · '+e.geo.label;
  if(opts.earlyOnly&&e.anticipation)return e.anticipation.label+(e.contextFit.reasons[0]?' · '+e.contextFit.reasons[0]:'');
@@ -373,6 +411,6 @@ function interestReason(x,rows,input,opts={}){
  if(e.categoryAffinity>0)return 'Relacionado con tus elecciones anteriores';
  return 'Explora algo diferente';
 }
-return {normalize,matches,kind,unique,ingest,select,radarMatches,describe,scoreOf,swipeDecisions,swipeProfile,swipeQueue,lifeDimension,interestFeatures,itemFeatures,learningProfile,learningRank,interestReason,contextSettings,contextClock,contextFeatures,contextFit,contextCities:CONTEXT_CITIES,contextModes:CONTEXT_MODES,contextBudgets:CONTEXT_BUDGETS,serendipityMatch,topicFamilies:TOPIC_FAMILIES,anticipationInfo,geographicRelation,geographicAllowed,geoScopes:GEO_SCOPES,geoCountries:GEO_COUNTRIES,publicVenue,nearbyPointValid,nearbyInfo,nearbyRadii:NEARBY_RADII,localArea,areaCounts};
+return {normalize,matches,kind,unique,ingest,select,radarMatches,describe,scoreOf,swipeDecisions,swipeProfile,swipeQueue,lifeDimension,interestFeatures,itemFeatures,learningProfile,learningRank,interestReason,contextSettings,contextClock,contextFeatures,contextFit,contextCities:CONTEXT_CITIES,contextModes:CONTEXT_MODES,contextBudgets:CONTEXT_BUDGETS,serendipityMatch,topicFamilies:TOPIC_FAMILIES,anticipationInfo,geographicRelation,geographicAllowed,geoScopes:GEO_SCOPES,geoCountries:GEO_COUNTRIES,publicVenue,nearbyPointValid,nearbyInfo,nearbyRadii:NEARBY_RADII,localArea,areaCounts,mixPairs,mixMatches,mixTopics,combinationCounts};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=EdgeCore;
