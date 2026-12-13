@@ -11,6 +11,7 @@ const root=resolve('public'),now=Date.now(),iso=new Date(now).toISOString();
 const future=new Date(now+5*86400000).toISOString().slice(0,10),past=new Date(now-5*86400000).toISOString().slice(0,10);
 const live={id:'indep-smoke-fixture',title:'SMOKE: verified auction fixture',category:'Auctions',signal:'AUCTION NOTICE',value:'Precio de salida de prueba',description:'Fixture for browser test only',source:'Fixture',url:'https://example.invalid',date:iso,serverLastSeen:iso,deadlineDate:future};
 const expired={...live,id:'indep-expired-fixture',title:'SMOKE: expired auction fixture',deadlineDate:past};
+const business={...live,id:'wbproc-smoke-fixture',title:'SMOKE: business fixture',category:'Business',signal:'PROCUREMENT NOTICE',date:new Date(now-86400000).toISOString()};
 const reference={version:'1.0',currency:'MXN',rows:15,sold:12,paired:12,dataset:'SMOKE reference fixture',cutoff:'2026-09',firstDecision:'2026-01-01',lastDecision:'2026-09-01',source:'Fixture only',license:'CC BY 4.0',sourceUrl:'https://www.datos.gob.mx/dataset/resultado_eventos_comerciales_indep',method:'Fixture methodology',disclaimer:'Not live offers',groups:[{type:'Bienes Muebles',subtype:'Vehículo',rows:12,sold:12,paired:12,medianBase:100,medianSale:150,medianPremiumPct:50},{type:'Bienes Inmuebles',subtype:'Terreno',rows:3,sold:0,paired:0,medianBase:null,medianSale:null,medianPremiumPct:null}]};
 let referenceDown=false;
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
@@ -18,7 +19,7 @@ const json=(res,status,obj)=>{res.writeHead(status,{'Content-Type':'application/
 const server=createServer(async(req,res)=>{
  try{
   const u=new URL(req.url,'http://127.0.0.1');
-  if(u.pathname==='/api/feed')return json(res,200,{storage:'supabase',items:[live,expired],statuses:[],fetchedAt:iso,stale:false});
+  if(u.pathname==='/api/feed')return json(res,200,{storage:'supabase',items:[live,business,expired],statuses:[],fetchedAt:iso,stale:false});
   if(u.pathname==='/api/auction-reference')return json(res,referenceDown?503:200,referenceDown?{error:'Fixture outage'}:reference);
   if(u.pathname==='/api/account'){
    let raw='';for await(const chunk of req)raw+=chunk;
@@ -60,6 +61,42 @@ try{
  await call('Page.enable');await call('Runtime.enable');
  await page('/','document.querySelector("#app")?.textContent.includes("SMOKE: verified auction fixture")');
  assert.equal(await evalJS('document.querySelector("#app").textContent.includes("SMOKE: expired auction fixture")'),false,'expired listing hidden');
+ await until(()=>evalJS('!document.querySelector("[data-swipe=like]")?.disabled'),'guest swipe ready');
+ // Emulate a phone and use actual touch events to swipe right.
+ await call('Emulation.setDeviceMetricsOverride',{width:393,height:852,deviceScaleFactor:1,mobile:true});
+ await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+ const rect=await evalJS('(()=>{const r=document.querySelector("#swipeCard").getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+60}})()');
+ await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:rect.x,y:rect.y}]});
+ await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:rect.x+55,y:rect.y+1}]});
+ await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:rect.x+125,y:rect.y+2}]});
+ await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await until(()=>evalJS('document.querySelector("#swipeCard")?.textContent.includes("SMOKE: business fixture")'),'right swipe advances');
+ assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.swipes.v1"))[0].decision'),'like','like stored');
+ await evalJS('document.querySelector("[data-swipe-undo]").click();true');
+ await until(()=>evalJS('document.querySelector("#swipeCard")?.textContent.includes("SMOKE: verified auction fixture")'),'undo restores previous card');
+ assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.swipes.v1")).length'),0);
+ // Horizontal left gesture with touch, then keyboard and button alternatives.
+ const left=await evalJS('(()=>{const r=document.querySelector("#swipeCard").getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+60}})()');
+ await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:left.x,y:left.y}]});
+ await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:left.x-55,y:left.y+1}]});
+ await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:left.x-125,y:left.y+2}]});
+ await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await until(()=>evalJS('document.querySelector("#swipeCard")?.textContent.includes("SMOKE: business fixture")'),'left swipe advances');
+ assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.swipes.v1"))[0].decision'),'pass');
+ await evalJS('document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true}));true');
+ await until(()=>evalJS('!document.querySelector("#swipeCard")'),'all cards reviewed');
+ assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.swipes.v1")).length'),2);
+ await evalJS('document.querySelector("[data-view=interests]").click();true');
+ await until(()=>evalJS('document.querySelector("#app")?.textContent.includes("SMOKE: business fixture")'),'likes collection');
+ assert.equal(await evalJS('document.querySelector("#app").textContent.includes("SMOKE: verified auction fixture")'),false);
+ await evalJS('document.querySelector("[data-swipe-review=pass]").click();true');
+ assert.equal(await evalJS('document.querySelector("#app").textContent.includes("SMOKE: verified auction fixture")'),true,'passes collection');
+ await evalJS('document.querySelector("[data-swipe-remove]").click();true');
+ assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.swipes.v1")).length'),1,'remove decision');
+ await call('Emulation.clearDeviceMetricsOverride');await call('Emulation.setTouchEmulationEnabled',{enabled:false});
+ await page('/','document.querySelector("#swipeCard")?.textContent.includes("SMOKE: verified auction fixture")');
+ assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.swipes.v1")).length'),1,'reload retains guest choices');
+ await evalJS('document.querySelector("[data-view=discover]").click();true');
  assert.equal(await evalJS('!!document.querySelector(\'a[href="/auction-intelligence.html"]\')'),true,'reference link');
  await page('/auction-intelligence.html','document.querySelector("#status")?.textContent.includes("Referencia histórica verificada")');
  assert.equal(await evalJS('document.querySelectorAll("#rows tr").length'),2);
@@ -78,7 +115,7 @@ try{
  assert.equal(await evalJS('document.querySelector("#app").classList.contains("hidden")'),true);
  assert.equal(await evalJS('document.querySelector("#nav").classList.contains("hidden")'),true);
  assert.deepEqual(exceptions,[],'Uncaught browser exceptions');
- console.log('EDGE browser smoke passed: Discover, expired notice guard, Auction Intelligence, error state, Account, Membership, Admin guest gate.');
+ console.log('EDGE browser smoke passed: Swipe touch gestures, undo, keyboard, private guest preferences, review/reload, Discover, expired notice guard, Auction Intelligence, error state, Account, Membership, Admin guest gate.');
 }finally{
  if(ws)ws.close();if(chrome)chrome.kill('SIGTERM');server.close();await delay(250);await rm(profile,{recursive:true,force:true,maxRetries:3});
 }
