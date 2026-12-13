@@ -9,17 +9,20 @@ import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 const root=resolve('public'),now=Date.now(),iso=new Date(now).toISOString();
 const future=new Date(now+5*86400000).toISOString().slice(0,10),past=new Date(now-5*86400000).toISOString().slice(0,10);
-const live={id:'indep-smoke-fixture',title:'SMOKE: verified auction fixture',category:'Auctions',signal:'AUCTION NOTICE',value:'Precio de salida de prueba',description:'Fixture for browser test only',source:'Fixture',url:'https://example.invalid',date:iso,serverLastSeen:iso,deadlineDate:future};
+const review=(headline,cta)=>({version:'1.0',economicEvidence:'not_verified',headline,summary:'Fixture review summary',whyOpportunity:'Fixture: a defined opportunity to review',audience:'Fixture audience',advantages:['Source-backed fact'],risks:['Fixture risk'],unknowns:['Unknown market value'],steps:['Read conditions','Compare costs'],cta,basis:'Fixture editorial review',reviewedAt:new Date(now-60000).toISOString(),expiresAt:new Date(now+3600000).toISOString()});
+const live={id:'indep-smoke-fixture',title:'SMOKE: verified auction fixture',category:'Auctions',signal:'AUCTION NOTICE',value:'Precio de salida de prueba',description:'Fixture for browser test only',source:'Fixture',url:'https://example.invalid',date:iso,serverLastSeen:iso,deadlineDate:future,editorial:review('SMOKE: verified auction fixture','Consultar convocatoria y bases')};
 const expired={...live,id:'indep-expired-fixture',title:'SMOKE: expired auction fixture',deadlineDate:past};
-const business={...live,id:'wbproc-smoke-fixture',title:'SMOKE: business fixture',category:'Business',signal:'PROCUREMENT NOTICE',date:new Date(now-86400000).toISOString()};
+const business={...live,id:'wbproc-smoke-fixture',title:'SMOKE: business fixture',category:'Business',signal:'PROCUREMENT NOTICE',date:new Date(now-86400000).toISOString(),editorial:review('SMOKE: business fixture','Consultar términos de referencia')};
+const raw={...live,id:'lever-unreviewed-fixture',title:'SMOKE: unreviewed raw listing',category:'Career',signal:'OPEN POSITION',deadlineDate:null,editorial:null};
+const staleReview={...live,id:'indep-stale-review-fixture',title:'SMOKE: stale editorial listing',editorial:{...review('SMOKE: stale editorial listing','Consultar fuente'),reviewedAt:new Date(now-3600000).toISOString(),expiresAt:new Date(now-1000).toISOString()}};
 const reference={version:'1.0',currency:'MXN',rows:15,sold:12,paired:12,dataset:'SMOKE reference fixture',cutoff:'2026-09',firstDecision:'2026-01-01',lastDecision:'2026-09-01',source:'Fixture only',license:'CC BY 4.0',sourceUrl:'https://www.datos.gob.mx/dataset/resultado_eventos_comerciales_indep',method:'Fixture methodology',disclaimer:'Not live offers',groups:[{type:'Bienes Muebles',subtype:'Vehículo',rows:12,sold:12,paired:12,medianBase:100,medianSale:150,medianPremiumPct:50},{type:'Bienes Inmuebles',subtype:'Terreno',rows:3,sold:0,paired:0,medianBase:null,medianSale:null,medianPremiumPct:null}]};
-let referenceDown=false;
+let referenceDown=false,editorialDown=false;
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
 const json=(res,status,obj)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))};
 const server=createServer(async(req,res)=>{
  try{
   const u=new URL(req.url,'http://127.0.0.1');
-  if(u.pathname==='/api/feed')return json(res,200,{storage:'supabase',items:[live,business,expired],statuses:[],fetchedAt:iso,stale:false});
+  if(u.pathname==='/api/feed')return json(res,200,{storage:'supabase',items:[live,business,expired,raw,staleReview],editorialStatus:editorialDown?'unavailable':'ok',statuses:[],fetchedAt:iso,stale:false});
   if(u.pathname==='/api/auction-reference')return json(res,referenceDown?503:200,referenceDown?{error:'Fixture outage'}:reference);
   if(u.pathname==='/api/account'){
    let raw='';for await(const chunk of req)raw+=chunk;
@@ -61,6 +64,8 @@ try{
  await call('Page.enable');await call('Runtime.enable');
  await page('/','document.querySelector("#app")?.textContent.includes("SMOKE: verified auction fixture")');
  assert.equal(await evalJS('document.querySelector("#app").textContent.includes("SMOKE: expired auction fixture")'),false,'expired listing hidden');
+ assert.equal(await evalJS('document.querySelector("#app").textContent.includes("SMOKE: unreviewed raw listing")'),false,'unreviewed excluded from selection');
+ assert.equal(await evalJS('document.querySelector("#app").textContent.includes("SMOKE: stale editorial listing")'),false,'expired editorial excluded');
  await until(()=>evalJS('!document.querySelector("[data-swipe=like]")?.disabled'),'guest swipe ready');
  // Emulate a phone and use actual touch events to swipe right.
  await call('Emulation.setDeviceMetricsOverride',{width:393,height:852,deviceScaleFactor:1,mobile:true});
@@ -87,6 +92,10 @@ try{
  await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  await until(()=>evalJS('document.querySelector("#modal").open'),'vertical detail gesture');
  assert.equal(await evalJS('document.querySelector("#edgeDetailTitle").textContent'),'SMOKE: verified auction fixture');
+ for(const heading of ['¿Por qué es una oportunidad?','Ventajas respaldadas por el registro','Riesgos que debes evaluar','Lo que todavía no sabemos','Cómo actuar']){
+  assert.ok(await evalJS('document.querySelector("#modal").textContent.includes('+JSON.stringify(heading)+')'),'editorial detail: '+heading);
+ }
+ assert.ok(await evalJS('document.querySelector("#modal .detail-actions a")?.textContent.includes("Consultar convocatoria y bases")'),'specific CTA');
  assert.ok(await evalJS('(()=>{const d=document.querySelector("#modal"),r=d.getBoundingClientRect();return Math.abs(r.top)<2&&Math.abs(r.left)<2&&Math.abs(r.width-innerWidth)<2&&Math.abs(r.height-innerHeight)<2&&d.scrollHeight>d.clientHeight})()'),'full-screen scrollable analysis');
  assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.swipes.v1")||"[]").length'),0,'detail does not decide');
  assert.equal(await evalJS('!!document.querySelector("#modal a[href=\\"/auction-intelligence.html\\"]")'),true,'auction references in analysis');
@@ -131,6 +140,11 @@ try{
  assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.swipes.v1")).length'),1,'reload retains guest choices');
  await evalJS('document.querySelector("[data-view=discover]").click();true');
  assert.equal(await evalJS('!!document.querySelector(\'a[href="/auction-intelligence.html"]\')'),true,'reference link');
+ assert.ok(await evalJS('document.querySelector("#app").textContent.includes("SMOKE: unreviewed raw listing")'),'unreviewed remains available in general discovery');
+ editorialDown=true;
+ await page('/','document.querySelector("#app")?.textContent.includes("Selección no disponible")');
+ await until(()=>evalJS('!document.querySelector("#swipeCard") && document.querySelector("#app").textContent.includes("No podemos confirmar")'),'curation fails closed');
+ editorialDown=false;
  await page('/auction-intelligence.html','document.querySelector("#status")?.textContent.includes("Referencia histórica verificada")');
  assert.equal(await evalJS('document.querySelectorAll("#rows tr").length'),2);
  assert.equal(await evalJS('document.querySelectorAll("#chart .chart-row").length'),1);
