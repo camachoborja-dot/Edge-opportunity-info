@@ -60,7 +60,7 @@ try{
  ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);clearTimeout(p.timer);if(m.error)p.reject(Error(m.error.message));else p.resolve(m.result)}else if(m.method==='Runtime.exceptionThrown'){exceptions.push(m.params?.exceptionDetails?.exception?.description||m.params?.exceptionDetails?.text||'JS error')}});
  const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout '+method))},12000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}))});
  const evalJS=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Evaluation failed: '+expression);return r.result?.value};
- const page=async(path,ready)=>{await call('Page.navigate',{url:origin+path});await until(()=>evalJS('location.pathname==='+JSON.stringify(path==='/'?'/':path)+' && ('+ready+')'),'load '+path)};
+ const page=async(path,ready)=>{await call('Page.navigate',{url:origin+path});await until(()=>evalJS('location.pathname==='+JSON.stringify(new URL(path,origin).pathname)+' && ('+ready+')'),'load '+path)};
  await call('Page.enable');await call('Runtime.enable');
  await page('/','document.querySelector("#app")?.textContent.includes("SMOKE: verified auction fixture")');
  assert.equal(await evalJS('document.querySelector("#app").textContent.includes("SMOKE: expired auction fixture")'),false,'expired listing hidden');
