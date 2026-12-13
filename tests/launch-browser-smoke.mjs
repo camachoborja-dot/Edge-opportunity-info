@@ -85,6 +85,10 @@ try{
  assert.equal(await evalJS('document.querySelector("#app").textContent.includes("SMOKE: unreviewed raw listing")'),false,'unreviewed excluded from selection');
  assert.equal(await evalJS('document.querySelector("#app").textContent.includes("SMOKE: stale editorial listing")'),false,'expired editorial excluded');
  await until(()=>evalJS('!document.querySelector("[data-swipe=like]")?.disabled'),'guest swipe ready');
+ await until(()=>evalJS('document.querySelector("#locationConsent").open'),'first visit location permission invitation');
+ assert.equal(await evalJS('document.querySelector("#locationApply").hidden'),true,'no city before permission');
+ await evalJS('document.querySelector("#locationLater").click();true');
+ await until(()=>evalJS('!document.querySelector("#locationConsent").open'),'continue without location');
  // Emulate a phone and use actual touch events to swipe right.
  await call('Emulation.setDeviceMetricsOverride',{width:393,height:852,deviceScaleFactor:1,mobile:true});
  await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
@@ -228,6 +232,24 @@ try{
  await until(()=>evalJS('!!document.querySelector("#swipeCard")'),'return to full discovery');
  anticipationFixture=false;
  await evalJS('localStorage.removeItem("edge.swipes.v1");true');
+ // Native permission path: emulate denied and granted permissions without accessing real device data.
+ await page('/?view=context','!!document.querySelector("[data-location-open]")');
+ await until(()=>evalJS('!document.querySelector("#contextform [data-location-open]").disabled'),'location controls ready');
+ await call('Browser.setPermission',{permission:{name:'geolocation'},setting:'denied',origin});
+ await evalJS('document.querySelector("#contextform [data-location-open]").click();true');
+ await until(()=>evalJS('document.querySelector("#locationConsent").open'),'open location request');
+ await evalJS('document.querySelector("#locationAllow").click();true');
+ await until(()=>evalJS('document.querySelector("#locationStatus").textContent.includes("No se concedió el permiso")'),'native permission denied');
+ assert.equal(await evalJS('document.querySelector("#locationApply").hidden'),true,'no city guessed after denial');
+ await call('Browser.setPermission',{permission:{name:'geolocation'},setting:'granted',origin});
+ await call('Emulation.setGeolocationOverride',{latitude:19.43,longitude:-99.13,accuracy:80});
+ await evalJS('document.querySelector("#locationAllow").click();true');
+ await until(()=>evalJS('!document.querySelector("#locationApply").hidden && document.querySelector("#locationApply").textContent.includes("Ciudad de México")'),'granted position resolves locally');
+ assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.context.v1")).city'),'any','do not save unconfirmed city');
+ await evalJS('document.querySelector("#locationApply").click();true');
+ await until(()=>evalJS('!document.querySelector("#locationConsent").open && JSON.parse(localStorage.getItem("edge.context.v1")).city==="cdmx"'),'confirmed city applied');
+ assert.deepEqual(await evalJS('Object.keys(JSON.parse(localStorage.getItem("edge.context.v1"))).sort()'),['budget','city','geoScope','mode','useTime'],'store only context, no coordinates');
+ await call('Browser.resetPermissions');
  // User-relative location: verified city match, no unrelated venue in local scope.
  geographyFixture=true;
  await page('/?view=context','!!document.querySelector("#contextGeoScope")');
