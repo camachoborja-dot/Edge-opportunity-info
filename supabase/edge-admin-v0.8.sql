@@ -39,7 +39,7 @@ returns jsonb language plpgsql security definer set search_path='' as $$
 declare
  uid uuid := auth.uid(); jwt jsonb := auth.jwt(); sid uuid; elevated boolean;
  out jsonb; src text; record_id text; target_user uuid; reason text; next_state boolean;
- job_name text; jid bigint; current_hidden boolean; days int; period_end timestamptz; previous jsonb;
+ job_name text; jid bigint; current_hidden boolean; days int;
 begin
  if uid is null or coalesce(jwt->>'is_anonymous','false')<>'false'
  or coalesce(jwt->>'session_id','') !~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
