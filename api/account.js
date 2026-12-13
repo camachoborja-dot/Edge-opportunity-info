@@ -49,8 +49,8 @@ async function data(s){
  const [prefs,radars,saved,member,swipes,contexts]=await Promise.all([
  request(query('edge_preferences',own(s.user,'categories,locale,timezone')),{token:s.token}),
  request(query('edge_radars',{...own(s.user,'id,category,query,enabled'),order:'created_at.asc',limit:'100'}),{token:s.token}),
- request(query('edge_saved',{...own(s.user,'opportunity_id'),order:'created_at.desc',limit:'200'}),{token:s.token}),membership(s),request(query('edge_swipes',{...own(s.user,'opportunity_id,category,decision,decided_at,interest_features'),order:'decided_at.desc',limit:'1000'}),{token:s.token}),request(query('edge_context_preferences',own(s.user,'city,mode,budget,use_time')),{token:s.token})]);
- return {user:s.user,context:contexts[0]?{city:contexts[0].city,mode:contexts[0].mode,budget:contexts[0].budget,useTime:contexts[0].use_time}:null,preferences:prefs[0]||null,radars:radars.map(r=>({...r,category:r.category||'Todas'})),savedIds:saved.map(x=>x.opportunity_id),membership:member,swipes:swipes.map(x=>({id:x.opportunity_id,category:x.category,decision:x.decision,at:x.decided_at,features:x.interest_features||null}))};
+ request(query('edge_saved',{...own(s.user,'opportunity_id'),order:'created_at.desc',limit:'200'}),{token:s.token}),membership(s),request(query('edge_swipes',{...own(s.user,'opportunity_id,category,decision,decided_at,interest_features'),order:'decided_at.desc',limit:'1000'}),{token:s.token}),request(query('edge_context_preferences',own(s.user,'city,mode,budget,use_time,geo_scope')),{token:s.token})]);
+ return {user:s.user,context:contexts[0]?{city:contexts[0].city,mode:contexts[0].mode,budget:contexts[0].budget,geoScope:contexts[0].geo_scope,useTime:contexts[0].use_time}:null,preferences:prefs[0]||null,radars:radars.map(r=>({...r,category:r.category||'Todas'})),savedIds:saved.map(x=>x.opportunity_id),membership:member,swipes:swipes.map(x=>({id:x.opportunity_id,category:x.category,decision:x.decision,at:x.decided_at,features:x.interest_features||null}))};
 }
 const signupEnabled=()=>process.env.EDGE_SIGNUP_ENABLED==='true';
 const checkCredentials=b=>{
@@ -153,8 +153,8 @@ module.exports=async(req,res)=>{
   }
   if(action==='context_set'){
    const c=b.context;
-   if(!c||typeof c!=='object'||!['any','cdmx','puebla','guadalajara','monterrey','merida','queretaro','tijuana','madrid','barcelona','san-francisco'].includes(c.city)||!['auto','today','weekend','learn','opportunities','surprise'].includes(c.mode)||!['any','free','500','1500','5000'].includes(c.budget)||typeof c.useTime!=='boolean')throw new HttpError(400,'Elige preferencias de contexto válidas.');
-   await request(query('edge_context_preferences',{on_conflict:'user_id'}),{method:'POST',token:t,prefer:'resolution=merge-duplicates,return=minimal',body:{user_id:u.id,city:c.city,mode:c.mode,budget:c.budget,use_time:c.useTime,updated_at:new Date().toISOString()}});
+   if(!c||typeof c!=='object'||!['any','cdmx','puebla','guadalajara','monterrey','merida','queretaro','tijuana','cancun','leon','morelia','madrid','barcelona','san-francisco'].includes(c.city)||!['auto','today','weekend','learn','opportunities','surprise'].includes(c.mode)||!['any','free','500','1500','5000'].includes(c.budget)||(c.geoScope!==undefined&&!['auto','city','country','digital','world','all'].includes(c.geoScope))||typeof c.useTime!=='boolean')throw new HttpError(400,'Elige preferencias de contexto válidas.');
+   await request(query('edge_context_preferences',{on_conflict:'user_id'}),{method:'POST',token:t,prefer:'resolution=merge-duplicates,return=minimal',body:{user_id:u.id,city:c.city,mode:c.mode,budget:c.budget,...(c.geoScope===undefined?{}:{geo_scope:c.geoScope}),use_time:c.useTime,updated_at:new Date().toISOString()}});
   }else if(action==='context_reset'){
    if(b.confirm!==true)throw new HttpError(400,'Confirma el restablecimiento del contexto.');
    await request(query('edge_context_preferences',{user_id:'eq.'+u.id}),{method:'DELETE',token:t,prefer:'return=minimal'});
