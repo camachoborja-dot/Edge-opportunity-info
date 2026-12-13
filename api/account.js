@@ -49,8 +49,8 @@ async function data(s){
  const [prefs,radars,saved,member,swipes]=await Promise.all([
  request(query('edge_preferences',own(s.user,'categories,locale,timezone')),{token:s.token}),
  request(query('edge_radars',{...own(s.user,'id,category,query,enabled'),order:'created_at.asc',limit:'100'}),{token:s.token}),
- request(query('edge_saved',{...own(s.user,'opportunity_id'),order:'created_at.desc',limit:'200'}),{token:s.token}),membership(s),request(query('edge_swipes',{...own(s.user,'opportunity_id,category,decision,decided_at'),order:'decided_at.desc',limit:'1000'}),{token:s.token})]);
- return {user:s.user,preferences:prefs[0]||null,radars:radars.map(r=>({...r,category:r.category||'Todas'})),savedIds:saved.map(x=>x.opportunity_id),membership:member,swipes:swipes.map(x=>({id:x.opportunity_id,category:x.category,decision:x.decision,at:x.decided_at}))};
+ request(query('edge_saved',{...own(s.user,'opportunity_id'),order:'created_at.desc',limit:'200'}),{token:s.token}),membership(s),request(query('edge_swipes',{...own(s.user,'opportunity_id,category,decision,decided_at,interest_features'),order:'decided_at.desc',limit:'1000'}),{token:s.token})]);
+ return {user:s.user,preferences:prefs[0]||null,radars:radars.map(r=>({...r,category:r.category||'Todas'})),savedIds:saved.map(x=>x.opportunity_id),membership:member,swipes:swipes.map(x=>({id:x.opportunity_id,category:x.category,decision:x.decision,at:x.decided_at,features:x.interest_features||null}))};
 }
 const signupEnabled=()=>process.env.EDGE_SIGNUP_ENABLED==='true';
 const checkCredentials=b=>{
