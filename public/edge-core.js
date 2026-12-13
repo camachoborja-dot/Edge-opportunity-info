@@ -62,24 +62,37 @@ function swipeProfile(input){
  for(const x of decisions){const s=stats.get(x.category)||{likes:0,passes:0};s[x.decision==='like'?'likes':'passes']++;stats.set(x.category,s)}
  return {decisions,stats,likes:decisions.filter(x=>x.decision==='like').length,passes:decisions.filter(x=>x.decision==='pass').length};
 }
+// Life dimensions are editorial labels, not inferred sensitive traits or new database categories.
+const LIFE_DIMENSIONS={
+ 'Travel':'Experiencias y viajes','Luxury':'Estilo de vida','Shopping':'Dinero y consumo',
+ 'Money':'Dinero y consumo','Markets':'Dinero y consumo','Business':'Negocios y carrera',
+ 'Career':'Negocios y carrera','Startups':'Negocios y carrera','Trends':'Conocimiento e innovación',
+ 'Real Estate':'Activos y patrimonio','Automotive':'Activos y patrimonio','Auctions':'Activos y patrimonio',
+ 'Access':'Cultura y accesos','Global':'Entorno y sociedad'
+};
+const lifeDimension=c=>LIFE_DIMENSIONS[c]||'Otros descubrimientos';
 function swipeQueue(rows,input,{interests=[],cat='Todas',q='',currentId=null}={}){
  const p=swipeProfile(input),seen=new Set(p.decisions.map(x=>x.id));
  const candidates=unique(rows).filter(x=>!seen.has(x.id)&&(cat==='Todas'||x.category===cat)&&matches(x,q));
  if(!candidates.length)return [];
  const affinity=c=>{const s=p.stats.get(c)||{likes:0,passes:0};return (s.likes-s.passes)/(s.likes+s.passes+3)+(interests.includes(c)?0.16:0)};
  const exposure=c=>{const s=p.stats.get(c)||{likes:0,passes:0};return s.likes+s.passes};
- // At least every fourth choice favors a less explored market, while inventory allows.
- // This is a transparent heuristic, not an economic score or ML prediction.
- const explore=p.decisions.length%4===3;
  const initial=balanced(candidates),index=new Map(initial.map((x,i)=>[x.id,i]));
+ // Retain the established preference ranking, but prevent one life area dominating the recent sequence.
+ // Every fourth decision still explores a less-reviewed market if candidates exist.
+ const explore=p.decisions.length%4===3;
+ const latest=p.decisions.slice(0,3).map(d=>lifeDimension(d.category));
+ const last=latest[0]||null;
+ const recentCounts=new Map();for(const d of latest)recentCounts.set(d,(recentCounts.get(d)||0)+1);
+ const diversity=x=>cat==='Todas'?((lifeDimension(x.category)===last?0.45:0)+(recentCounts.get(lifeDimension(x.category))||0)*0.15):0;
  candidates.sort((a,b)=>{
-  const pref=explore?exposure(a.category)-exposure(b.category):affinity(b.category)-affinity(a.category);
+  const pref=explore?exposure(a.category)-exposure(b.category):affinity(b.category)-affinity(a.category)+diversity(a)-diversity(b);
   return pref||index.get(a.id)-index.get(b.id);
  });
  const i=currentId?candidates.findIndex(x=>x.id===currentId):-1;
  if(i>0)candidates.unshift(candidates.splice(i,1)[0]);
  return candidates;
 }
-return {normalize,matches,kind,unique,ingest,select,radarMatches,describe,scoreOf,swipeDecisions,swipeProfile,swipeQueue};
+return {normalize,matches,kind,unique,ingest,select,radarMatches,describe,scoreOf,swipeDecisions,swipeProfile,swipeQueue,lifeDimension};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=EdgeCore;
