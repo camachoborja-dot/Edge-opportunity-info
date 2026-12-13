@@ -74,7 +74,7 @@ begin
    select x into o from jsonb_array_elements(j->1) x where jsonb_typeof(x->'value')='number' and x->>'countryiso3code'='MEX' order by x->>'date' desc limit 1;
    if not found then failures:=failures+1; continue; end if;
    ok_calls:=ok_calls+1;
-   val:=case when rec.unit='%' then round((o->>'value')::numeric,2)::text||'%' else 'USD '||round((o->>'value')::numeric,0)::text end;
+   val:=case when rec.unit='%' then trim_scale(round((o->>'value')::numeric,2))::text||'%' else 'USD '||to_char(round((o->>'value')::numeric,0),'FM999,999,999,999,999,999,990') end;
    results:=results||jsonb_build_array(jsonb_build_object('id','wb-'||rec.code,'category','Markets','signal','ECONOMIC DATA','title',rec.title,'value',val,'description','Última observación disponible ('||(o->>'date')||'); no equivale a dato intradía.','source',nm,'date',o->>'date','url','https://data.worldbank.org/indicator/'||rec.code||'?locations=MX','risk','Revisar periodo, metodología y revisiones.'));
   end loop;
   -- Do not replace the four-indicator snapshot with a partial set.
