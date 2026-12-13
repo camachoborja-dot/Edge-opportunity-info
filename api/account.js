@@ -100,6 +100,50 @@ module.exports=async(req,res)=>{
   if(action==='state')return res.status(200).json(s?{...await data(s),signupEnabled:signupEnabled()}:{user:null,signupEnabled:signupEnabled()});
   if(!s)throw new HttpError(401,'Inicia sesión.');
   const t=s.token,u=s.user;
+  if(action==='admin_access'||action==='admin_dashboard'||action==='admin_change'||action==='admin_mfa_list'||action==='admin_mfa_enroll'||action==='admin_mfa_verify'||action==='admin_mfa_cancel'){
+   const adminRpc=(a,p={})=>request('/rest/v1/rpc/edge_admin_action',{method:'POST',token:t,body:{p_action:a,p_payload:p}});
+   const access=await adminRpc('access');
+   if(access?.admin!==true)throw new HttpError(403,'Acceso administrativo no autorizado.');
+   if(action==='admin_access')return res.status(200).json(access);
+   // The MFA flow is only for already-authorized administrators.
+   // Supabase checks ownership of the factor and returns the upgraded session.
+   if(action==='admin_mfa_list'){
+    const authUser=await request('/auth/v1/user',{token:t});
+    const factors=(authUser.factors||[]).filter(x=>x.factor_type==='totp'&&uuid(x.id)).map(x=>({id:x.id,status:x.status,friendlyName:x.friendly_name||'Autenticador'}));
+    return res.status(200).json({factors,mfaVerified:access.mfaVerified===true});
+   }
+   if(action==='admin_mfa_enroll'){
+    const authUser=await request('/auth/v1/user',{token:t});
+    if((authUser.factors||[]).some(x=>x.status==='verified')&&access.mfaVerified!==true)throw new HttpError(403,'Verifica primero el autenticador existente.');
+    const enrolled=await request('/auth/v1/factors',{method:'POST',token:t,body:{factor_type:'totp',friendly_name:'EDGE Admin '+randomBytes(3).toString('hex'),issuer:'EDGE'}});
+    if(!uuid(enrolled?.id)||typeof enrolled?.totp?.secret!=='string'||!/^[A-Z2-7]{8,128}$/i.test(enrolled.totp.secret))throw new HttpError(503,'No se pudo preparar el autenticador.');
+    // Return only the setup secret once to its owner. Never save it in localStorage or logs.
+    return res.status(200).json({factorId:enrolled.id,secret:enrolled.totp.secret});
+   }
+   if(action==='admin_mfa_cancel'){
+    if(!uuid(b.factorId))throw new HttpError(400,'Autenticador inválido.');
+    const authUser=await request('/auth/v1/user',{token:t});
+    if(!(authUser.factors||[]).some(x=>x.id===b.factorId&&x.factor_type==='totp'&&x.status==='unverified'))throw new HttpError(403,'Solo se puede cancelar un registro no verificado.');
+    await request('/auth/v1/factors/'+b.factorId,{method:'DELETE',token:t});
+    return res.status(200).json({ok:true});
+   }
+   if(action==='admin_mfa_verify'){
+    if(!uuid(b.factorId)||typeof b.code!=='string'||!/^\d{6}$/.test(b.code))throw new HttpError(400,'Introduce un código de seis dígitos.');
+    const challenge=await request('/auth/v1/factors/'+b.factorId+'/challenge',{method:'POST',token:t,body:{}});
+    if(!uuid(challenge?.id))throw new HttpError(503,'No se pudo iniciar la verificación.');
+    const verified=await request('/auth/v1/factors/'+b.factorId+'/verify',{method:'POST',token:t,body:{challenge_id:challenge.id,code:b.code}});
+    if(!verified?.access_token||!verified?.refresh_token)throw new HttpError(503,'No se recibió una sesión reforzada.');
+    const newAccess=await request('/rest/v1/rpc/edge_admin_action',{method:'POST',token:verified.access_token,body:{p_action:'access',p_payload:{}}});
+    if(newAccess?.admin!==true||newAccess?.mfaVerified!==true)throw new HttpError(403,'No se verificó el segundo factor.');
+    setCookies(res,verified);
+    return res.status(200).json(newAccess);
+   }
+   if(access.mfaVerified!==true)throw new HttpError(403,'Verifica tu autenticador antes de administrar EDGE.');
+   if(action==='admin_dashboard')return res.status(200).json({dashboard:await adminRpc('dashboard')});
+   if(!['moderate','source_set','pilot_access','pilot_revoke'].includes(b.operation)||!b.payload||typeof b.payload!=='object'||b.payload.confirm!==true)throw new HttpError(400,'Acción administrativa no válida o sin confirmación.');
+   const result=await adminRpc(b.operation,b.payload);
+   return res.status(200).json({result,dashboard:await adminRpc('dashboard')});
+  }
   if(action==='premium_archive'){
    const access=await membership(s);
    if(access?.premium!==true)throw new HttpError(403,'El archivo ampliado requiere una membresía vigente.');
