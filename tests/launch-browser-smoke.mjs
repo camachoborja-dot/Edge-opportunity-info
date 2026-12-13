@@ -19,7 +19,7 @@ const reference={version:'1.0',currency:'MXN',rows:15,sold:12,paired:12,dataset:
 const connectionItem={...live,id:'life-smoke-cross-interest',title:'SMOKE: cross-interest fixture',category:'Travel',signal:'EVENT',deadlineDate:null,value:'Fixture only',editorial:{...review('SMOKE: cross-interest fixture','Consultar fuente'),interestFeatures:{desk:'travel',type:'experience',topics:['architecture','japanese-food','boutique-hotels'],scope:'national'}}};
 const anticipationItem={...live,id:'life-smoke-anticipation',title:'SMOKE: upcoming event fixture',category:'Access',signal:'EVENT',deadlineDate:null,date:new Date(now-86400000).toISOString().slice(0,10),value:'Fixture only',editorial:{...review('SMOKE: upcoming event fixture','Consultar fuente'),interestFeatures:{desk:'culture',type:'experience',topics:['jazz'],scope:'local'},anticipationFeatures:{kind:'event',timezone:'UTC',sourceUrl:live.url,announcedOn:new Date(now-86400000).toISOString().slice(0,10),milestoneOn:future,evidence:'Fixture: dates announced by the organizer.'}}};
 const pastAnticipationItem={...anticipationItem,id:'life-smoke-past-anticipation',title:'SMOKE: past event fixture',editorial:{...anticipationItem.editorial,headline:'SMOKE: past event fixture',anticipationFeatures:{...anticipationItem.editorial.anticipationFeatures,announcedOn:new Date(now-10*86400000).toISOString().slice(0,10),milestoneOn:past}}};
-const geoFixture=(id,city,country)=>({...live,id:'life-smoke-geo-'+id,title:'SMOKE: '+id+' local fixture',category:'Access',signal:'EVENT',deadlineDate:null,value:'Fixture only',editorial:{...review('SMOKE: '+id+' local fixture','Consultar fuente'),interestFeatures:{desk:'food',type:'recommendation',topics:['restaurants'],scope:'local'},contextFeatures:{cities:[city],country}}});
+const geoFixture=(id,city,country)=>({...live,id:'life-smoke-geo-'+id,title:'SMOKE: '+id+' local fixture',category:'Access',signal:'EVENT',deadlineDate:null,value:'Fixture only',editorial:{...review('SMOKE: '+id+' local fixture','Consultar fuente'),interestFeatures:{desk:'food',type:'recommendation',topics:['restaurants'],scope:'local'},contextFeatures:{cities:[city],country,localArea:{city,label:city==='monterrey'?'Obrera':city==='cdmx'?'Roma Norte':'Centro'}}}});
 const geoItems=[geoFixture('cdmx','cdmx','MX'),geoFixture('monterrey','monterrey','MX'),geoFixture('madrid','madrid','ES')];
 const nearFixture=(id,lat,lon)=>{const x=geoFixture(id,'cdmx','MX');x.editorial.contextFeatures.publicVenue={kind:'public_venue',name:'Fixture public venue '+id,city:'cdmx',country:'MX',lat,lon,precisionKm:.2,sourceUrl:'https://example.invalid/venue',coordinateSourceUrl:'https://example.invalid/coordinates'};return x};
 const nearbyItems=[nearFixture('near',19.43,-99.13),nearFixture('far',19.56,-99.13),geoFixture('unknown','cdmx','MX')];
@@ -280,6 +280,13 @@ try{
  await evalJS('document.querySelector("#contextCity").value="monterrey";document.querySelector("#contextGeoScope").value="city";document.querySelector("#contextform").requestSubmit();true');
  await until(()=>evalJS('document.querySelector("#swipeCard")?.textContent.includes("SMOKE: monterrey local fixture")'),'Monterrey-only discovery');
  assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.context.v1")).geoScope'),'city','scope persisted');
+ await page('/?view=zones','!!document.querySelector("[data-local-area=obrera]")');
+ await until(()=>evalJS('!document.querySelector("[data-local-area=obrera]")?.disabled'),'zone control ready');
+ assert.equal(await evalJS('!!document.querySelector("[data-local-area=\\"roma norte\\"]")'),false,'another city zone excluded');
+ await evalJS('document.querySelector("[data-local-area=obrera]").click();true');
+ await until(()=>evalJS('document.querySelector("#swipeCard")?.textContent.includes("SMOKE: monterrey local fixture") && document.querySelector("[aria-label=\\"Cambiar zona\\"]")?.textContent.includes("Obrera")'),'neighborhood filter and label');
+ await page('/','document.querySelector("#swipeCard")?.textContent.includes("SMOKE: monterrey local fixture")');
+
  await evalJS('document.querySelector("[data-swipe=like]").click();true');
  await until(()=>evalJS('document.querySelector("#app").textContent.includes("Sin nuevos descubrimientos en esta ubicación.")'),'no substitution from other cities');
  await evalJS('document.querySelector(".edge-context-button").click();true');
