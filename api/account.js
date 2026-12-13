@@ -29,7 +29,7 @@ async function request(path,{method='GET',body,token,prefer,fetcher=fetch}={}){
  if(prefer)headers.Prefer=prefer;
  const r=await fetcher(BASE+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(9000)});
  if(!r.ok){if(r.status===401||r.status===403)throw new HttpError(r.status,'Sesión o permiso no válido.');if(r.status===429)throw new HttpError(429,'Demasiadas solicitudes. Intenta más tarde.');if(r.status===409)throw new HttpError(409,'Este registro ya existe.');if(r.status>=500)throw new HttpError(503,'Servicio temporalmente no disponible.');throw new HttpError(400,'No se pudo completar la solicitud. Revisa los datos.');}
- return r.status===204?null:r.json();
+ if(r.status===204)return null;const raw=await r.text();return raw?JSON.parse(raw):null;
 }
 const confirmed=u=>u&&uuid(u.id)&&u.email_confirmed_at&&!u.is_anonymous&&typeof u.email==='string';
 async function session(req,res){
