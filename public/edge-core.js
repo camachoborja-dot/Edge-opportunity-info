@@ -31,14 +31,23 @@ function balanced(rows){
  const order=[...groups.keys()].sort((a,b)=>(a==='Career'?1:0)-(b==='Career'?1:0));
  const result=[];while(order.some(k=>groups.get(k).length)){for(const k of order){let x=groups.get(k).shift();if(x)result.push(x)}}return result;
 }
+const scoreOf=x=>{
+ if(!x||x.demo)return null;
+ const s=x.edgeScore;
+ if(!s||s.version!=='1.0'||!Number.isInteger(s.score)||s.score<0||s.score>100||!Array.isArray(s.dimensions)||s.dimensions.length!==5)return null;
+ if(!s.dimensions.every(d=>Number.isInteger(d.points)&&Number.isInteger(d.max)&&d.max>0&&d.points>=0&&d.points<=d.max))return null;
+ if(s.dimensions.reduce((n,d)=>n+d.points,0)!==s.score||s.dimensions.reduce((n,d)=>n+d.max,0)!==100)return null;
+ return s;
+};
 function select(rows,{cat='Todas',q='',type='all',sort='balanced'}={}){
  const list=(Array.isArray(rows)?rows:[]).filter(x=>(cat==='Todas'||x.category===cat)&&matches(x,q)&&(type==='all'||(type==='new'?(x.isNew||x.changed):kind(x)===type)));
+ if(sort==='score')return list.slice().sort((a,b)=>(scoreOf(b)?.score??-1)-(scoreOf(a)?.score??-1)||timeOf(b)-timeOf(a)||String(a.id).localeCompare(String(b.id)));
  if(sort==='recent')return list.slice().sort((a,b)=>timeOf(b)-timeOf(a));
  if(sort==='category')return list.slice().sort((a,b)=>a.category.localeCompare(b.category)||a.title.localeCompare(b.title));
  return balanced(list);
 }
 const radarMatches=(rows,radars)=>unique(rows).filter(x=>(Array.isArray(radars)?radars:[]).some(r=>(r.category==='Todas'||r.category===x.category)&&matches(x,r.query)));
 const describe=x=>{switch(kind(x)){case 'opportunity':return x.signal==='OPEN POSITION'?'Vacante publicada. Puedes revisar sus requisitos y postularte en el portal original.':x.signal==='PRESALE'?'Preventa publicada. Comprueba requisitos, vigencia y precio final.':'Oferta o acceso publicado. Verifica disponibilidad, costes y condiciones en la fuente.';default:return x.signal==='ECONOMIC DATA'||x.signal==='OFFICIAL DATA'?'Dato de contexto para comprender el mercado. No es una oportunidad de compra por sí mismo.':x.signal==='NEW PRODUCT'?'Proyecto que puede inspirar una investigación de mercado. La atención recibida no demuestra ventas ni demanda en México.':'Señal informativa que requiere investigación adicional antes de actuar.'}};
-return {normalize,matches,kind,unique,ingest,select,radarMatches,describe};
+return {normalize,matches,kind,unique,ingest,select,radarMatches,describe,scoreOf};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=EdgeCore;
