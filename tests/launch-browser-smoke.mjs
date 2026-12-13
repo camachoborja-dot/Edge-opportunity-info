@@ -65,7 +65,40 @@ try{
  // Emulate a phone and use actual touch events to swipe right.
  await call('Emulation.setDeviceMetricsOverride',{width:393,height:852,deviceScaleFactor:1,mobile:true});
  await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
- const rect=await evalJS('(()=>{const r=document.querySelector("#swipeCard").getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+60}})()');
+ // Verify that the card is edge-to-edge and all four tabs fit in the available viewport.
+ async function assertFullScreen(width,height){
+  await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+  await until(()=>evalJS('innerWidth==='+width+' && innerHeight==='+height),'viewport '+width+'x'+height);
+  const g=await evalJS('(()=>{const r=s=>document.querySelector(s).getBoundingClientRect(),card=r("#swipeCard"),nav=r("#bottom"),body=r(".edge-content"),header=r(".edge-progress"),dock=r(".edge-dock");return {w:innerWidth,h:innerHeight,x:card.left,y:card.top,right:card.right,end:card.bottom,navTop:nav.top,navEnd:nav.bottom,bodyTop:body.top,headerEnd:header.bottom,bodyButtonEnd:r(".edge-detail-open").bottom,dockTop:dock.top,navCount:document.querySelector("#bottom").children.length,scroll:document.documentElement.scrollHeight}})()');
+  assert.ok(Math.abs(g.x)<2&&Math.abs(g.y)<2&&Math.abs(g.right-g.w)<2,'edge-to-edge '+JSON.stringify(g));
+  assert.ok(Math.abs(g.end-g.navTop)<2&&Math.abs(g.navEnd-g.h)<2&&g.scroll<=g.h+2,'full available height '+JSON.stringify(g));
+  assert.equal(g.navCount,4,'four primary destinations');
+  assert.ok(g.bodyTop>=g.headerEnd-2&&g.bodyButtonEnd<=g.dockTop+2,'no overlapping content/actions '+JSON.stringify(g));
+ }
+ await assertFullScreen(393,852);
+ await assertFullScreen(320,568);
+ await assertFullScreen(852,393);
+ await assertFullScreen(393,852);
+ // Swipe up opens a scrollable full-viewport analysis without consuming a preference.
+ const up=await evalJS('(()=>{const r=document.querySelector("#swipeCard").getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.36}})()');
+ await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:up.x,y:up.y}]});
+ await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:up.x,y:up.y-52}]});
+ await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:up.x,y:up.y-117}]});
+ await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await until(()=>evalJS('document.querySelector("#modal").open'),'vertical detail gesture');
+ assert.equal(await evalJS('document.querySelector("#edgeDetailTitle").textContent'),'SMOKE: verified auction fixture');
+ assert.ok(await evalJS('(()=>{const d=document.querySelector("#modal"),r=d.getBoundingClientRect();return Math.abs(r.top)<2&&Math.abs(r.left)<2&&Math.abs(r.width-innerWidth)<2&&Math.abs(r.height-innerHeight)<2&&d.scrollHeight>d.clientHeight})()'),'full-screen scrollable analysis');
+ assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.swipes.v1")||"[]").length'),0,'detail does not decide');
+ assert.equal(await evalJS('!!document.querySelector("#modal a[href=\\"/auction-intelligence.html\\"]")'),true,'auction references in analysis');
+ await evalJS('document.querySelector("#modal [data-close]").click();true');
+ await until(()=>evalJS('!document.querySelector("#modal").open'),'back to same card');
+ const tap=await evalJS('(()=>{const r=document.querySelector("#swipeCard").getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.32}})()');
+ await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:tap.x,y:tap.y}]});
+ await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await until(()=>evalJS('document.querySelector("#modal").open'),'tap opens detail');
+ await evalJS('document.querySelector("#modal [data-close]").click();true');
+ await until(()=>evalJS('!document.querySelector("#modal").open'),'close tapped detail');
+ const rect=await evalJS('(()=>{const r=document.querySelector("#swipeCard").getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.32}})()');
  await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:rect.x,y:rect.y}]});
  await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:rect.x+55,y:rect.y+1}]});
  await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:rect.x+125,y:rect.y+2}]});
@@ -76,7 +109,7 @@ try{
  await until(()=>evalJS('document.querySelector("#swipeCard")?.textContent.includes("SMOKE: verified auction fixture")'),'undo restores previous card');
  assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.swipes.v1")).length'),0);
  // Horizontal left gesture with touch, then keyboard and button alternatives.
- const left=await evalJS('(()=>{const r=document.querySelector("#swipeCard").getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+60}})()');
+ const left=await evalJS('(()=>{const r=document.querySelector("#swipeCard").getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.32}})()');
  await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:left.x,y:left.y}]});
  await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:left.x-55,y:left.y+1}]});
  await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:left.x-125,y:left.y+2}]});
@@ -115,7 +148,7 @@ try{
  assert.equal(await evalJS('document.querySelector("#app").classList.contains("hidden")'),true);
  assert.equal(await evalJS('document.querySelector("#nav").classList.contains("hidden")'),true);
  assert.deepEqual(exceptions,[],'Uncaught browser exceptions');
- console.log('EDGE browser smoke passed: Swipe touch gestures, undo, keyboard, private guest preferences, review/reload, Discover, expired notice guard, Auction Intelligence, error state, Account, Membership, Admin guest gate.');
+ console.log('EDGE 2.0 smoke passed: three mobile/landscape viewport sizes, four-tab navigation, vertical/tap full-screen details, horizontal swipe, undo, keyboard, review/reload, Discover, Auction Intelligence and account access guards.');
 }finally{
  if(ws)ws.close();if(chrome)chrome.kill('SIGTERM');server.close();await delay(250);await rm(profile,{recursive:true,force:true,maxRetries:3});
 }
