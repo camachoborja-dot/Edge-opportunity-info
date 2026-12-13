@@ -1,5 +1,5 @@
 {
-  "version": "3.3",
+  "version": "3.5",
   "updated": "2026-12-13",
   "purpose": "Detectar posibilidades, recomendaciones y descubrimientos útiles o apetecibles para gustos diversos. No hace falta una promoción, urgencia, descuento ni noticia reciente para merecer atención.",
   "scopes": [
@@ -73,6 +73,33 @@
           "name": "Canal 21 CDMX",
           "url": "https://noticiasc21.cdmx.gob.mx/noticia/presentan-guia-turistica-para-recorrer-340-mercados-publicos",
           "status": "identified"
+        },
+        {
+          "name": "Time Out CDMX · novedades gastronómicas",
+          "url": "https://www.timeoutmexico.mx/ciudad-de-mexico/restaurantes/nuevos-restaurantes-para-conocer-en-diciembre-cdmx",
+          "country": "MX",
+          "city": "cdmx",
+          "status": "identified",
+          "mode": "secondary_lead",
+          "note": "Manual research, corroborate merchant listing and exact opening date; no scraping integration."
+        },
+        {
+          "name": "OpenTable · ficha comercial de Bacanal",
+          "url": "https://www.opentable.com.mx/r/bacanal-ciudad-de-mexico",
+          "country": "MX",
+          "city": "cdmx",
+          "status": "identified",
+          "mode": "merchant_listing",
+          "note": "Manual source check only, no inventory/reservation integration."
+        },
+        {
+          "name": "OpenTable · ficha comercial de Hisaki",
+          "url": "https://www.opentable.com.mx/r/hisaki-ciudad-de-mexico",
+          "country": "MX",
+          "city": "cdmx",
+          "status": "identified",
+          "mode": "merchant_listing",
+          "note": "Manual source check only, no inventory/reservation integration."
         }
       ]
     },
@@ -125,6 +152,33 @@
           "country": "MX",
           "mode": "daily_directory_research",
           "note": "Historical venue directory; original provider must be rechecked before approval."
+        },
+        {
+          "name": "Kurimanzutto · exposiciones",
+          "url": "https://www.kurimanzutto.com/es/exposiciones",
+          "country": "MX",
+          "city": "cdmx",
+          "status": "identified",
+          "mode": "direct_provider",
+          "note": "Manual editorial discovery; verify event dates and visitor conditions."
+        },
+        {
+          "name": "Visita Jalisco · agenda",
+          "url": "https://visitjalisco.mx/eventos/",
+          "country": "MX",
+          "city": "guadalajara",
+          "status": "identified",
+          "mode": "official_agenda",
+          "note": "Manual source research; verify municipality and actual venue, not every Jalisco event is local to Guadalajara."
+        },
+        {
+          "name": "Luztopía · información del organizador",
+          "url": "https://www.luztopia.mx/info/",
+          "country": "MX",
+          "city": "monterrey",
+          "status": "identified",
+          "mode": "direct_provider",
+          "note": "Manual editorial review of current edition, no ticket availability integration."
         }
       ]
     },
@@ -507,6 +561,23 @@
           "name": "INDEP",
           "url": "https://subastas.indep.gob.mx/Paginas/Subastas.aspx",
           "status": "identified"
+        },
+        {
+          "name": "Destino Living · catálogo directo",
+          "url": "https://destinoliving.com.mx/departamentos",
+          "country": "MX",
+          "city": "cdmx",
+          "status": "identified",
+          "mode": "direct_provider",
+          "note": "Manual review only; no authorized automated feed, original dates and availability not confirmed."
+        },
+        {
+          "name": "EasyBroker · programa para portales",
+          "url": "https://ayuda.easybroker.com/article/530-partnerships",
+          "country": "MX",
+          "status": "permission_required",
+          "mode": "permission_required",
+          "note": "Potential approved feed partnership; not connected, no credentials, no automated collection."
         }
       ]
     },
@@ -748,9 +819,10 @@
       "country": "Verified ISO 3166-1 alpha-2 code for physical location/provider when relevant",
       "cities": "Verified city IDs for actual venue/origin/area, not the user's location",
       "accessCountries": "Only use if explicit country restriction is source-supported",
-      "unknown": "Omit unverified metadata; never label unknown as local"
+      "unknown": "Omit unverified metadata; never label unknown as local",
+      "localArea": "Source-backed city + public neighborhood/zone label, not a residential address. Zone filter is optional, session-only, and never assumes the user's neighborhood."
     },
-    "privatePreferences": "Optional native browser location permission suggests a supported city on-device. Coordinates are neither stored nor sent to EDGE or research sources. City confirmation is required; manual selection and skipping remain available. No background tracking, precise addresses, inferred nationality or private user profile data in scout queries."
+    "privatePreferences": "Optional native device permission for city suggestion; Nearby retains a rounded position in page memory for up to 30 minutes. Coordinates are never sent to EDGE, research sources or persisted. City confirmation, manual selection, skipping and explicit zone selection remain available."
   },
   "liveNetwork": {
     "version": "3.2",
@@ -771,6 +843,32 @@
       "CDMX markets endpoint could not be reached from database; not activated.",
       "Madrid endpoint responded but not activated for Mexico-first launch.",
       "Existing Mexican directory collectors rotate by state, not individual user data. Local eligibility uses verified city metadata. Per-city source coverage is incomplete."
+    ]
+  },
+  "localIntelligence": {
+    "version": "3.5",
+    "initialVerifiedResearchCities": [
+      "cdmx",
+      "guadalajara",
+      "monterrey"
+    ],
+    "sourceRegistryEntries": 8,
+    "priorityPairs": [
+      "food",
+      "assets",
+      "style",
+      "shopping",
+      "culture",
+      "sports",
+      "home",
+      "travel"
+    ],
+    "rules": [
+      "Separate original providers, official agendas, merchant listings, secondary discovery leads and sources requiring permission.",
+      "Source-specific manual research is not an active data connector.",
+      "No scraping restricted platforms; no fake dates, prices, availability or neighborhood.",
+      "Only approved, current fichas enter Discover; private candidates remain private.",
+      "Measure locality by source-supported city and zone, not inferred user address."
     ]
   }
 }
