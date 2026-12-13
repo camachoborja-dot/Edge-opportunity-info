@@ -148,6 +148,7 @@ try{
  assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.swipes.v1")).length'),1,'context preserves swipes');
  await page('/?view=context','!!document.querySelector("#contextCity")');
  await until(()=>evalJS('document.querySelector("#contextCity").value==="cdmx"'),'context restored on reload');
+ await until(()=>evalJS('!document.querySelector("[data-context-reset]").disabled'),'context controls reenabled after hydration');
  await evalJS('document.querySelector("[data-context-reset]").click();true');
  await until(()=>evalJS('document.querySelector(".edge-context-button")?.textContent.includes("Para mí")'),'context reset');
  assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.context.v1")).city'),'any','reset city');
