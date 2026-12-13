@@ -1,0 +1,44 @@
+/* EDGE MVP 0.2 — browser-local intelligence, no external dependencies. */
+const EdgeCore=(()=>{
+const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const matches=(x,q)=>!normalize(q)||normalize([x.title,x.category,x.signal,x.value,x.description,x.source].join(' ')).includes(normalize(q));
+const kind=x=>['OPEN POSITION','AUTHORIZED LISTING','PRESALE','EVENT','NEW LISTING','PRICE DROP','UNDERVALUED','RARE FIND','TIME SENSITIVE','NEW ACCESS','OFF MARKET','ARBITRAGE'].includes(x.signal)?'opportunity':'signal';
+const valid=x=>x&&typeof x.id==='string'&&x.id.length>0&&typeof x.title==='string'&&x.title.length>0&&!x.demo;
+const unique=rows=>[...new Map((Array.isArray(rows)?rows:[]).filter(valid).map(x=>[x.id,x])).values()];
+function ingest(rows,old={},at,baseline=false){
+ const history=Object.assign(Object.create(null),old&&typeof old==='object'?old:{});
+ const records=unique(rows).map(x=>{
+  const p=Object.hasOwn(history,x.id)?history[x.id]:null;
+  const value=String(x.value??'');const changed=!!p&&p.value!==value;
+  const firstSeen=p?.firstSeen||at;
+  const observations=Array.isArray(p?.observations)?p.observations.slice(-7):[];
+  if(!p||changed)observations.push({at,value});
+  const isNew=baseline&&!p;
+  history[x.id]={firstSeen,lastSeen:at,value,observations};
+  return {...x,kind:kind(x),firstSeen,lastSeen:at,isNew,changed,previousValue:changed?p.value:null,observations};
+ });
+ const retained=Object.entries(history).sort((a,b)=>String(b[1]?.lastSeen||'').localeCompare(String(a[1]?.lastSeen||''))).slice(0,600);
+ return {records,history:Object.fromEntries(retained)};
+}
+function timeOf(x){
+ const n=Date.parse(x.date||'');
+ return Number.isFinite(n)?n:0;
+}
+function balanced(rows){
+ const groups=new Map();
+ for(const x of rows){if(!groups.has(x.category))groups.set(x.category,[]);groups.get(x.category).push(x)}
+ for(const g of groups.values())g.sort((a,b)=>(Number(!!b.changed)-Number(!!a.changed))||(Number(!!b.isNew)-Number(!!a.isNew))||timeOf(b)-timeOf(a));
+ const order=[...groups.keys()].sort((a,b)=>(a==='Career'?1:0)-(b==='Career'?1:0));
+ const result=[];while(order.some(k=>groups.get(k).length)){for(const k of order){let x=groups.get(k).shift();if(x)result.push(x)}}return result;
+}
+function select(rows,{cat='Todas',q='',type='all',sort='balanced'}={}){
+ const list=(Array.isArray(rows)?rows:[]).filter(x=>(cat==='Todas'||x.category===cat)&&matches(x,q)&&(type==='all'||(type==='new'?(x.isNew||x.changed):kind(x)===type)));
+ if(sort==='recent')return list.slice().sort((a,b)=>timeOf(b)-timeOf(a));
+ if(sort==='category')return list.slice().sort((a,b)=>a.category.localeCompare(b.category)||a.title.localeCompare(b.title));
+ return balanced(list);
+}
+const radarMatches=(rows,radars)=>unique(rows).filter(x=>(Array.isArray(radars)?radars:[]).some(r=>(r.category==='Todas'||r.category===x.category)&&matches(x,r.query)));
+const describe=x=>{switch(kind(x)){case 'opportunity':return x.signal==='OPEN POSITION'?'Vacante publicada. Puedes revisar sus requisitos y postularte en el portal original.':x.signal==='PRESALE'?'Preventa publicada. Comprueba requisitos, vigencia y precio final.':'Oferta o acceso publicado. Verifica disponibilidad, costes y condiciones en la fuente.';default:return x.signal==='ECONOMIC DATA'||x.signal==='OFFICIAL DATA'?'Dato de contexto para comprender el mercado. No es una oportunidad de compra por sí mismo.':x.signal==='NEW PRODUCT'?'Proyecto que puede inspirar una investigación de mercado. La atención recibida no demuestra ventas ni demanda en México.':'Señal informativa que requiere investigación adicional antes de actuar.'}};
+return {normalize,matches,kind,unique,ingest,select,radarMatches,describe};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=EdgeCore;
