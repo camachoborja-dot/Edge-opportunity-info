@@ -16,13 +16,14 @@ const business={...live,id:'wbproc-smoke-fixture',title:'SMOKE: business fixture
 const raw={...live,id:'lever-unreviewed-fixture',title:'SMOKE: unreviewed raw listing',category:'Career',signal:'OPEN POSITION',deadlineDate:null,editorial:null};
 const staleReview={...live,id:'indep-stale-review-fixture',title:'SMOKE: stale editorial listing',editorial:{...review('SMOKE: stale editorial listing','Consultar fuente'),reviewedAt:new Date(now-3600000).toISOString(),expiresAt:new Date(now-1000).toISOString()}};
 const reference={version:'1.0',currency:'MXN',rows:15,sold:12,paired:12,dataset:'SMOKE reference fixture',cutoff:'2026-09',firstDecision:'2026-01-01',lastDecision:'2026-09-01',source:'Fixture only',license:'CC BY 4.0',sourceUrl:'https://www.datos.gob.mx/dataset/resultado_eventos_comerciales_indep',method:'Fixture methodology',disclaimer:'Not live offers',groups:[{type:'Bienes Muebles',subtype:'Vehículo',rows:12,sold:12,paired:12,medianBase:100,medianSale:150,medianPremiumPct:50},{type:'Bienes Inmuebles',subtype:'Terreno',rows:3,sold:0,paired:0,medianBase:null,medianSale:null,medianPremiumPct:null}]};
-let referenceDown=false,editorialDown=false;
+const connectionItem={...live,id:'life-smoke-cross-interest',title:'SMOKE: cross-interest fixture',category:'Travel',signal:'EVENT',deadlineDate:null,value:'Fixture only',editorial:{...review('SMOKE: cross-interest fixture','Consultar fuente'),interestFeatures:{desk:'travel',type:'experience',topics:['architecture','japanese-food','boutique-hotels'],scope:'national'}}};
+let referenceDown=false,editorialDown=false,connectionFixture=false;
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
 const json=(res,status,obj)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))};
 const server=createServer(async(req,res)=>{
  try{
   const u=new URL(req.url,'http://127.0.0.1');
-  if(u.pathname==='/api/feed')return json(res,200,{storage:'supabase',items:[live,business,expired,raw,staleReview],editorialStatus:editorialDown?'unavailable':'ok',statuses:[],fetchedAt:iso,stale:false});
+  if(u.pathname==='/api/feed')return json(res,200,{storage:'supabase',items:[live,business,expired,raw,staleReview,...(connectionFixture?[connectionItem]:[])],editorialStatus:editorialDown?'unavailable':'ok',statuses:[],fetchedAt:iso,stale:false});
   if(u.pathname==='/api/auction-reference')return json(res,referenceDown?503:200,referenceDown?{error:'Fixture outage'}:reference);
   if(u.pathname==='/api/account'){
    let raw='';for await(const chunk of req)raw+=chunk;
@@ -170,6 +171,26 @@ try{
  referenceDown=true;await evalJS('document.querySelector("#refresh").click();true');
  await until(()=>evalJS('document.querySelector("#status").textContent.includes("No se muestran cifras de ejemplo")'),'reference failure');
  assert.equal(await evalJS('document.querySelector("#content").classList.contains("hidden")'),true);
+ // Serendipity: controlled fixture flags add a source-reviewed cross-topic discovery.
+ await evalJS('localStorage.setItem("edge.swipes.v1",JSON.stringify([{id:"fixture-food-like",category:"Access",decision:"like",at:new Date().toISOString(),features:{desk:"food",topics:["japanese-food"],type:"experience"}},{id:"fixture-design-like",category:"Shopping",decision:"like",at:new Date().toISOString(),features:{desk:"home",topics:["architecture"],type:"experience"}}]));true');
+ connectionFixture=true;
+ await page('/?view=interests','document.querySelector("[data-connections-toggle]")?.textContent.includes("Conecta mis gustos")');
+ await until(()=>evalJS('document.querySelector("[data-connections-toggle]")?.textContent.includes("· 1")'),'cross-interest count');
+ await evalJS('document.querySelector("[data-connections-toggle]").click();true');
+ await until(()=>evalJS('document.querySelector("#swipeCard")?.textContent.includes("SMOKE: cross-interest fixture")'),'cross-interest feed');
+ assert.equal(await evalJS('document.querySelector(".edge-context")?.textContent.includes("Gastronomía japonesa")'),true,'specific match explanation');
+ assert.equal(await evalJS('document.querySelector(".edge-context")?.textContent.includes("Arquitectura")'),true,'second independent topic');
+ await evalJS('document.querySelector(".edge-detail-open").click();true');
+ await until(()=>evalJS('document.querySelector("#modal").open'),'cross-interest detail');
+ assert.ok(await evalJS('document.querySelector("#modal").textContent.includes("Por qué conecta contigo")'),'cross-interest reasoning in detail');
+ await evalJS('document.querySelector("#modal [data-close]").click();true');
+ await until(()=>evalJS('!document.querySelector("#modal").open'),'close connection detail');
+ await evalJS('document.querySelector("[data-swipe=like]").click();true');
+ await until(()=>evalJS('document.querySelector("#app").textContent.includes("Aún no hay nuevas conexiones.")'),'no fabricated recommendations after consumption');
+ await evalJS('document.querySelector(".edge-empty [data-connections-toggle]").click();true');
+ await until(()=>evalJS('!!document.querySelector("#swipeCard")'),'return to general discovery');
+ connectionFixture=false;
+ await evalJS('localStorage.removeItem("edge.swipes.v1");true');
  await page('/account.html','document.querySelector("#message")?.textContent.includes("Inicia sesión")');
  assert.equal(await evalJS('document.querySelector("#signupTab").disabled'),true);
  await page('/membership.html','document.querySelector("#message")?.textContent.includes("plan gratuito")');
