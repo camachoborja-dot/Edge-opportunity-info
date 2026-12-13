@@ -20,3 +20,13 @@ This is a billing-disabled pilot. The public production branch has not been adva
 
 ## Reproduction
 `node tests/launch-browser-smoke.mjs` (Node 22+, Chrome/Chromium). GitHub Actions uses a standard public-repository runner, no private tokens. SQL migration: supabase/edge-auction-intelligence-v1.sql. The import function is private; only trusted DB roles can execute it. Reimport this fixed resource only when deliberately checking revisions; do not schedule redundant historical queries.
+
+
+## EDGE 2.0 — Full Screen Experience
+- Discover fills the available viewport (100dvh minus the safe-area-aware four-tab navigation), with an edge-to-edge source/illustrative image, contrast scrim and overlay content.
+- Discover uses only real records in the existing public feed. Image provenance, source, deadline, stale-state warning and the meaning of EDGE Score remain explicit.
+- Touch right/left and accessible buttons/keyboard record interest/pass. Upward gesture or tap opens a full-screen scrollable analysis without changing a preference. Undo is preserved. Animation respects reduced motion.
+- Me interesa groups the user's decisions by market, with review, filter and reset. Navigation: Discover / Me interesa / Radar / Cuenta. Existing mosaic, source directory, saved records, membership and auction-reference tools remain reachable.
+- No new dependencies, data providers, database changes, user tracking or payments. Guest decisions remain local; authenticated decisions use the existing private account API.
+- Browser smoke test covers layout geometry at 393x852, 320x568 and 852x393, full-screen analysis, gestures, collection and previous account/data guards. Test fixtures are local and not production inventory.
+- Deployment remains a preview until live account and production deployment checks pass.
