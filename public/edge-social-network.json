@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "updatedAt": "2026-12-13",
-  "scope": "Discover publicly announced, actionable opportunities for EDGE across the existing 22 editorial territories. Signals are candidates, never automatically published offers.",
+  "scope": "Discover actionable possibilities, editorial recommendations, new openings, rental listings, experiences, launches and verified offers across the 22 EDGE territories. Public posts are research leads, not proof of availability.",
   "platforms": [
     {
       "id": "instagram",
@@ -150,7 +150,22 @@
       "próximamente",
       "edición limitada",
       "fecha límite",
-      "gratuito"
+      "gratuito",
+      "recomendación",
+      "vale la pena",
+      "lugares poco conocidos",
+      "dónde comer",
+      "nuevo restaurante",
+      "recién inaugurado",
+      "nueva cafetería",
+      "nuevo menú",
+      "departamento en renta",
+      "casa en alquiler",
+      "recién anunciado",
+      "nueva propiedad en renta",
+      "renta amueblada",
+      "disponible para visitar",
+      "planes para el fin de semana"
     ],
     "en": [
       "early bird",
@@ -167,10 +182,22 @@
       "deadline",
       "new route",
       "release",
-      "sale"
+      "sale",
+      "hidden gem",
+      "recommended",
+      "worth visiting",
+      "new restaurant",
+      "just opened",
+      "new coffee shop",
+      "new menu",
+      "new rental listing",
+      "apartment for rent",
+      "newly listed",
+      "furnished rental",
+      "weekend plans"
     ]
   },
-  "queryStrategy": "Rotate each territory's topics with opportunity signals, city/country or digital reach, and recent date terms. Use platform-specific indexed searches where permitted. Prioritize public business/institution/organizer posts. Log blocked or unavailable sources separately from zero results.",
+  "queryStrategy": "Rotate each territory's topics with opportunity signals, city/country or digital reach, and recent date terms. Use platform-specific indexed searches where permitted. Prioritize public business/institution/organizer posts. Log blocked or unavailable sources separately from zero results. Include evergreen recommendations, neighborhood discoveries and newly published rentals even when no discount exists. Check original dates; a repost is not a new listing. Use independent reporting to corroborate subjective recommendations and distinguish promotional content.",
   "candidateSchema": {
     "required": [
       "territory",
@@ -187,7 +214,8 @@
       "steps",
       "cta",
       "reviewedAt",
-      "status"
+      "status",
+      "discoveryType"
     ],
     "optional": [
       "postedAt",
@@ -195,7 +223,16 @@
       "deadlineDate",
       "price",
       "currency",
-      "availability"
+      "availability",
+      "openedAt",
+      "listingPublishedAt",
+      "lastListingUpdateAt",
+      "area",
+      "rentPeriod",
+      "deposit",
+      "listingFeatures",
+      "recommendationEvidence",
+      "sponsorshipDisclosed"
     ],
     "statusValues": [
       "discovered",
@@ -204,14 +241,24 @@
       "rejected",
       "expired"
     ],
-    "deduplicateBy": "Original provider URL, event/product identity, location and dates; multiple social signals may point to one candidate."
+    "deduplicateBy": "Original provider URL, event/product identity, location and dates; multiple social signals may point to one candidate.",
+    "discoveryTypes": [
+      "recommendation",
+      "new_opening",
+      "new_rental",
+      "experience",
+      "launch",
+      "offer"
+    ]
   },
   "guardrails": [
     "No private account data, followers, DMs, precise user location or sensitive profiling.",
     "No bypass of restrictions, CAPTCHAs, login walls or platform rate limits.",
     "No republishing third-party posts, images or videos without appropriate rights; independently verify and summarize factual offer conditions.",
     "No automatic publication, purchases, bookings, or contacts. Do not claim price, stock, discounts, deadlines or benefits that cannot be confirmed.",
-    "No paid service or API credentials activated."
+    "No paid service or API credentials activated.",
+    "Do not require urgency or a discount for recommendations. Distinguish editorial judgment from evidence and sponsorship; do not manufacture reviews, ratings or first-hand experiences.",
+    "For housing, use original public listing or authorized feed; verify advertised rent period, deposit/fees, listing timestamp, approximate area and conditions. No scraping restricted portals, storing personal contact data, protected-trait targeting, or guarantees of availability. No fake listings."
   ],
   "automation": {
     "name": "Radar editorial EDGE 360",
