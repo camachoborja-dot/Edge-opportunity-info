@@ -46,11 +46,11 @@ const query=(table,params)=>'/rest/v1/'+table+'?'+new URLSearchParams(params).to
 const own=(user,fields)=>({user_id:'eq.'+user.id,select:fields});
 async function membership(s){return request('/rest/v1/rpc/edge_membership_status',{method:'POST',token:s.token,body:{}})}
 async function data(s){
- const [prefs,radars,saved,member]=await Promise.all([
+ const [prefs,radars,saved,member,swipes]=await Promise.all([
  request(query('edge_preferences',own(s.user,'categories,locale,timezone')),{token:s.token}),
  request(query('edge_radars',{...own(s.user,'id,category,query,enabled'),order:'created_at.asc',limit:'100'}),{token:s.token}),
- request(query('edge_saved',{...own(s.user,'opportunity_id'),order:'created_at.desc',limit:'200'}),{token:s.token}),membership(s)]);
- return {user:s.user,preferences:prefs[0]||null,radars:radars.map(r=>({...r,category:r.category||'Todas'})),savedIds:saved.map(x=>x.opportunity_id),membership:member};
+ request(query('edge_saved',{...own(s.user,'opportunity_id'),order:'created_at.desc',limit:'200'}),{token:s.token}),membership(s),request(query('edge_swipes',{...own(s.user,'opportunity_id,category,decision,decided_at'),order:'decided_at.desc',limit:'1000'}),{token:s.token})]);
+ return {user:s.user,preferences:prefs[0]||null,radars:radars.map(r=>({...r,category:r.category||'Todas'})),savedIds:saved.map(x=>x.opportunity_id),membership:member,swipes:swipes.map(x=>({id:x.opportunity_id,category:x.category,decision:x.decision,at:x.decided_at}))};
 }
 const signupEnabled=()=>process.env.EDGE_SIGNUP_ENABLED==='true';
 const checkCredentials=b=>{
@@ -151,7 +151,19 @@ module.exports=async(req,res)=>{
    if(!Array.isArray(rows)||!rows[0]?.payload)throw new HttpError(403,'No hay acceso al archivo premium.');
    return res.status(200).json({archive:rows[0].payload});
   }
-  if(action==='membership_interest'){
+  if(action==='swipe_set'||action==='swipe_remove'){
+   if(typeof b.id!=='string'||!/^(wb-|wbproc-|indep-|hn-|lever-|gdelt-)[A-Za-z0-9._-]{1,220}$/.test(b.id))throw new HttpError(400,'Registro no válido.');
+   if(action==='swipe_set'){
+    if(!['like','pass'].includes(b.decision))throw new HttpError(400,'Elige Me interesa o No me interesa.');
+    const snapshot=await db.readPublicSnapshot();
+    const item=snapshot.items.find(x=>x.id===b.id);
+    if(!item||!CATS.includes(item.category))throw new HttpError(400,'Esta tarjeta ya no aparece en el feed público. Actualiza EDGE.');
+    await request(query('edge_swipes',{on_conflict:'user_id,opportunity_id'}),{method:'POST',token:t,prefer:'resolution=merge-duplicates,return=minimal',body:{user_id:u.id,opportunity_id:item.id,category:item.category,decision:b.decision,decided_at:new Date().toISOString()}});
+   }else await request(query('edge_swipes',{user_id:'eq.'+u.id,opportunity_id:'eq.'+b.id}),{method:'DELETE',token:t,prefer:'return=minimal'});
+  }else if(action==='swipe_reset'){
+   if(b.confirm!==true)throw new HttpError(400,'Confirma que quieres borrar tus decisiones.');
+   await request(query('edge_swipes',{user_id:'eq.'+u.id}),{method:'DELETE',token:t,prefer:'return=minimal'});
+  }else if(action==='membership_interest'){
    await request(query('edge_membership_interest',{on_conflict:'user_id'}),{method:'POST',token:t,prefer:'resolution=ignore-duplicates,return=minimal',body:{user_id:u.id}});
   }else if(action==='membership_withdraw'){
    await request(query('edge_membership_interest',{user_id:'eq.'+u.id}),{method:'DELETE',token:t,prefer:'return=minimal'});
