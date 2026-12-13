@@ -68,6 +68,10 @@ module.exports=async(req,res)=>{
  if(!b||typeof b!=='object'||Array.isArray(b)||JSON.stringify(b).length>12000)return res.status(400).json({error:'Solicitud no válida.'});
  try{
   const action=b.action;
+  if(action==='plans'){
+   const plans=await request(query('edge_plans',{select:'id,label,amount_minor,currency,interval_unit,billing_enabled',order:'amount_minor.asc'}));
+   return res.status(200).json({plans,billingEnabled:false});
+  }
   if(action==='signup'){
    if(!signupEnabled())throw new HttpError(403,'Registro público aún no activado.');
    const cred=checkCredentials(b);if(cred.password.length<12)throw new HttpError(400,'Usa al menos 12 caracteres.');
