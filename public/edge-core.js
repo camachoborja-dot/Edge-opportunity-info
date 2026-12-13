@@ -201,14 +201,54 @@ function serendipityMatch(x,input,{now=Date.now()}={}){
  const p=learningProfile(input,[],now);
  return connectionEvidence(x,p,connectionWitnesses(p.decisions,now),now);
 }
+// EDGE Anticipation 2.6. Original publication/event/access dates are not ingestion or review timestamps.
+const ANTICIPATION_ZONES=new Set(['UTC','America/Mexico_City','America/Monterrey','America/Merida','America/Tijuana','America/Los_Angeles','Europe/Madrid','America/Santo_Domingo','America/Sao_Paulo']);
+const ANTICIPATION_KINDS={event:'Evento anunciado',opening:'Apertura anunciada',launch:'Lanzamiento anunciado',presale:'Preventa anunciada',listing:'Anuncio reciente',deadline:'Convocatoria con plazo'};
+const dayDistance=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/86400000);
+function anticipationInfo(x,now=Date.now()){
+ const b=x?.editorial,v=b?.anticipationFeatures,f=itemFeatures(x),seen=Date.parse(x?.serverLastSeen||''),reviewed=Date.parse(b?.reviewedAt||''),expires=Date.parse(b?.expiresAt||'');
+ if(!x||x.demo||!v||typeof v!=='object'||!Object.hasOwn(ANTICIPATION_KINDS,v.kind)||!ANTICIPATION_ZONES.has(v.timezone)||typeof x.url!=='string'||!/^https:\/\//.test(x.url)||v.sourceUrl!==x.url||typeof v.evidence!=='string'||!v.evidence.trim())return null;
+ if(b.version!=='1.0'||b.economicEvidence!=='not_verified'||!Number.isFinite(seen)||seen>now+300000||now-seen>172800000||!(reviewed<=now&&expires>now))return null;
+ if(!['headline','summary','whyOpportunity','audience','cta','basis'].every(k=>typeof b[k]==='string'&&b[k].trim())||!['advantages','risks','unknowns','steps'].every(k=>Array.isArray(b[k])&&b[k].length&&b[k].every(t=>typeof t==='string'&&t.trim())))return null;
+ const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:v.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(now)).map(t=>[t.type,t.value]));
+ const today=p.year+'-'+p.month+'-'+p.day,utcToday=new Date(now).toISOString().slice(0,10);
+ const fields=['announcedOn','milestoneOn','opensOn','closesOn','listingPublishedOn'];
+ if(fields.some(k=>v[k]!=null&&!validDay(v[k])))return null;
+ const announced=v.announcedOn||null,milestone=v.milestoneOn||null,opens=v.opensOn||null,closes=v.closesOn||null,listed=v.listingPublishedOn||null;
+ const access=['registration','presale','application'].includes(v.accessKind)?v.accessKind:null;
+ if(announced&&announced>today||opens&&closes&&opens>closes||announced&&milestone&&announced>milestone)return null;
+ if(x.deadlineDate&&(!validDay(x.deadlineDate)||x.deadlineDate<=utcToday))return null;
+ // Dates without an exact closing time use a conservative cutoff. No claim of stock or remaining places.
+ if(closes&&closes<=utcToday)return null;
+ const milestoneDays=milestone?dayDistance(today,milestone):null,openDays=opens?dayDistance(today,opens):null,closeDays=closes?dayDistance(today,closes):null;
+ const common={kind:v.kind,announcedOn:announced,milestoneOn:milestone,opensOn:opens,closesOn:closes,listingPublishedOn:listed,timezone:v.timezone,evidence:v.evidence.slice(0,1500),sourceUrl:v.sourceUrl};
+ if(v.kind==='listing'){
+  // A repost/updated date, firstSeen or a recent ingestion is never an original listing date.
+  if(!f||f.type!=='new_rental'||v.originalPublication!==true||!listed||listed>today||x.date!==listed)return null;
+  const age=dayDistance(listed,today);if(age>7)return null;
+  return {...common,label:'Alquiler anunciado recientemente',days:age,focusOn:listed,status:'recent_listing',priority:.09+(7-age)*.008};
+ }
+ if(v.kind==='deadline'){
+  if(!access||!closes||closeDays<1||closeDays>30)return null;
+  if(opens&&opens>today)return {...common,label:'Próxima convocatoria',days:openDays,focusOn:opens,status:'upcoming_access',priority:.09};
+  return {...common,label:'Plazo anunciado',days:closeDays,focusOn:closes,status:'closing',priority:.12};
+ }
+ if(access&&opens&&openDays>0&&openDays<=90)return {...common,label:access==='presale'?'Próxima preventa':'Próxima inscripción',days:openDays,focusOn:opens,status:'upcoming_access',priority:.12};
+ if(access&&opens&&opens<=today&&closes&&closes>utcToday&&closeDays<=90){
+  return {...common,label:access==='presale'?'Periodo de preventa anunciado':access==='application'?'Periodo de postulación anunciado':'Periodo de inscripción anunciado',days:closeDays,focusOn:closes,status:'access_window',priority:.12};
+ }
+ if(milestone&&milestoneDays>0&&milestoneDays<=90)return {...common,label:ANTICIPATION_KINDS[v.kind],days:milestoneDays,focusOn:milestone,status:'upcoming',priority:.08+Math.max(0,30-milestoneDays)*.002};
+ return null;
+}
+
 const discoveryCycle=['direct','related','direct','explore','direct','related','direct','explore','related','direct'];
-function learningRank(rows,input,{interests=[],cat='Todas',q='',currentId=null,now=Date.now(),context=null,connectionsOnly=false}={}){
+function learningRank(rows,input,{interests=[],cat='Todas',q='',currentId=null,now=Date.now(),context=null,connectionsOnly=false,earlyOnly=false}={}){
  const p=learningProfile(input,rows,now),seen=new Set(p.decisions.map(x=>x.id));
  const candidates=unique(rows).filter(x=>!seen.has(x.id)&&(cat==='Todas'||x.category===cat)&&matches(x,q));
  if(!candidates.length)return [];
  const order=new Map(balanced(candidates).map((x,i)=>[x.id,i]));
  const cfg=context?contextSettings(context):null,clock=cfg?contextClock(now,cfg):null;
- const slot=connectionsOnly?'connection':cfg?.mode==='surprise'?'explore':p.decisions.length===0?'cold':discoveryCycle[p.decisions.length%discoveryCycle.length];
+ const slot=earlyOnly?'anticipation':connectionsOnly?'connection':cfg?.mode==='surprise'?'explore':p.decisions.length===0?'cold':discoveryCycle[p.decisions.length%discoveryCycle.length];
  const witnesses=connectionWitnesses(p.decisions,now);
  const entries=candidates.map(x=>{
   const f=itemFeatures(x),topicScores=(f?.topics||[]).map(t=>({id:t,value:affinity(p.topics.get(t))})).sort((a,b)=>b.value-a.value);
@@ -225,10 +265,11 @@ function learningRank(rows,input,{interests=[],cat='Todas',q='',currentId=null,n
   const bucket=direct?'direct':related?'related':'explore';
   const fit=cfg?contextFit(x,cfg,clock):{score:0,reasons:[]};
   const connection=connectionEvidence(x,p,witnesses,now),connectionBoost=connection&&slot!=='explore'?Math.min(.20,.08+connection.strength*.25):0;
-  return {item:x,bucket,slot,connection,score:score-repeat+fit.score+connectionBoost,contextFit:fit,topic:positive[0]?.id||null,desk:f?.desk||null,deskAffinity:desk,type:f?.type||null,typeAffinity:type,categoryAffinity:category,explicit,exposure:f?exposure:catExposure,repeat,order:order.get(x.id)};
+  const anticipation=anticipationInfo(x,now),timingBoost=anticipation&&slot!=='explore'?anticipation.priority*(earlyOnly?1:.45):0;
+  return {item:x,bucket,slot,connection,anticipation,score:score-repeat+fit.score+connectionBoost+timingBoost,contextFit:fit,topic:positive[0]?.id||null,desk:f?.desk||null,deskAffinity:desk,type:f?.type||null,typeAffinity:type,categoryAffinity:category,explicit,exposure:f?exposure:catExposure,repeat,order:order.get(x.id)};
  });
- const primary=e=>slot==='cold'||slot==='connection'?0:slot==='related'&&e.connection?0:e.bucket===slot?0:slot==='direct'?(e.bucket==='related'?1:2):slot==='related'?(e.bucket==='direct'?1:2):(e.bucket==='related'?1:2);
- const ranked=connectionsOnly?entries.filter(e=>e.connection):entries;
+ const primary=e=>slot==='cold'||slot==='connection'||slot==='anticipation'?0:slot==='related'&&e.connection?0:e.bucket===slot?0:slot==='direct'?(e.bucket==='related'?1:2):slot==='related'?(e.bucket==='direct'?1:2):(e.bucket==='related'?1:2);
+ const ranked=entries.filter(e=>(!connectionsOnly||e.connection)&&(!earlyOnly||e.anticipation));
  ranked.sort((a,b)=>primary(a)-primary(b)||(slot==='explore'?(a.exposure-b.exposure||b.contextFit.score-a.contextFit.score||a.repeat-b.repeat):b.score-a.score)||a.order-b.order);
  const i=currentId?ranked.findIndex(x=>x.item.id===currentId):-1;
  if(i>0)ranked.unshift(ranked.splice(i,1)[0]);
@@ -238,6 +279,7 @@ function swipeQueue(rows,input,opts={}){return learningRank(rows,input,opts).map
 function interestReason(x,rows,input,opts={}){
  const e=learningRank(rows,input,{...opts,currentId:x.id}).find(r=>r.item.id===x.id);
  if(!e)return 'Una posibilidad para descubrir';
+ if(opts.earlyOnly&&e.anticipation)return e.anticipation.label+(e.contextFit.reasons[0]?' · '+e.contextFit.reasons[0]:'');
  if(e.connection)return 'Conecta tus gustos: '+e.connection.labels.join(' + ');
  if(opts.cat&&opts.cat!=='Todas')return 'Explorando tu selección';
  if(e.slot==='explore'&&e.bucket==='explore')return 'Descubrimiento inesperado'+(e.contextFit.reasons[0]?' · '+e.contextFit.reasons[0]:'');
@@ -250,6 +292,6 @@ function interestReason(x,rows,input,opts={}){
  if(e.categoryAffinity>0)return 'Relacionado con tus elecciones anteriores';
  return 'Explora algo diferente';
 }
-return {normalize,matches,kind,unique,ingest,select,radarMatches,describe,scoreOf,swipeDecisions,swipeProfile,swipeQueue,lifeDimension,interestFeatures,itemFeatures,learningProfile,learningRank,interestReason,contextSettings,contextClock,contextFeatures,contextFit,contextCities:CONTEXT_CITIES,contextModes:CONTEXT_MODES,contextBudgets:CONTEXT_BUDGETS,serendipityMatch,topicFamilies:TOPIC_FAMILIES};
+return {normalize,matches,kind,unique,ingest,select,radarMatches,describe,scoreOf,swipeDecisions,swipeProfile,swipeQueue,lifeDimension,interestFeatures,itemFeatures,learningProfile,learningRank,interestReason,contextSettings,contextClock,contextFeatures,contextFit,contextCities:CONTEXT_CITIES,contextModes:CONTEXT_MODES,contextBudgets:CONTEXT_BUDGETS,serendipityMatch,topicFamilies:TOPIC_FAMILIES,anticipationInfo};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=EdgeCore;
