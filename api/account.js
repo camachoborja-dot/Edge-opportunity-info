@@ -170,7 +170,7 @@ module.exports=async(req,res)=>{
    if(!uuid(b.id))throw new HttpError(400,'Radar no válido.');
    await request(query('edge_radars',{id:'eq.'+b.id,user_id:'eq.'+u.id}),{method:'DELETE',token:t,prefer:'return=minimal'});
   }else if(action==='save_add'||action==='save_remove'){
-   if(typeof b.id!=='string'||!/^(wb-|wbproc-|hn-|lever-|gdelt-)[A-Za-z0-9._-]{1,220}$/.test(b.id))throw new HttpError(400,'Registro no válido.');
+   if(typeof b.id!=='string'||!/^(wb-|wbproc-|indep-|hn-|lever-|gdelt-)[A-Za-z0-9._-]{1,220}$/.test(b.id))throw new HttpError(400,'Registro no válido.');
    if(action==='save_add'){
     const snapshot=await db.readPublicSnapshot();if(!snapshot.items.some(x=>x.id===b.id))throw new HttpError(400,'El registro ya no aparece en el feed público.');
     await request(query('edge_saved',{on_conflict:'user_id,opportunity_id'}),{method:'POST',token:t,prefer:'resolution=ignore-duplicates,return=minimal',body:{user_id:u.id,opportunity_id:b.id}});
