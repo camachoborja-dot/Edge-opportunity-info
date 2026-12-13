@@ -1,5 +1,5 @@
 {
-  "version": "3.2",
+  "version": "3.3",
   "updated": "2026-12-13",
   "purpose": "Detectar posibilidades, recomendaciones y descubrimientos útiles o apetecibles para gustos diversos. No hace falta una promoción, urgencia, descuento ni noticia reciente para merecer atención.",
   "scopes": [
@@ -624,7 +624,7 @@
     "freshness": "Verificar fecha original y estado actual; distinguir publicación, actualización, apertura, disponibilidad y fecha de revisión. Las recomendaciones útiles pueden ser atemporales y se revalidan; no inventar fechas de caducidad o urgencia.",
     "sourceRule": "Consultar fuentes originales; no hacer scraping restringido ni acceder a cuentas personales.",
     "coverage": "Prioritize uncovered city × territory pairs across Mexico first. Measure city-local approved items separately from national/digital/international; no fixed geographic feed quota. Do not confuse a source identified with a connector active.",
-    "privacy": "Ubicación solo a nivel de ciudad/región elegida y preferencias explícitas; sin geolocalización precisa ni inferencias sensibles.",
+    "privacy": "Geolocalización opcional con permiso explícito; coordenadas procesadas solo en dispositivo para sugerir ciudad. Solo se conserva ciudad confirmada y preferencias. Ningún dato de ubicación precisa en recolectores.",
     "distribution": "A desk counts as covered only if a reviewed and currently valid item is assigned to it. Unclassified items do not fill gaps. Prioritize missing desks; do not force equal quotas or lower evidence requirements.",
     "scouting": "Daily research targets: 2–3 source leads per underserved desk, verify publisher pages and actionable details before candidate approval. Identified links are research entry points, not active integrations. Incluir descubrimientos atemporales y recomendaciones editoriales fundamentadas además de ofertas y novedades. Las reseñas sociales son pistas, no evidencia por sí solas; no afirmar experiencia de primera mano. Para alquileres contrastar ficha original, fecha, renta, requisitos, anunciante y disponibilidad; no recopilar datos personales ni direcciones de domicilios particulares, usar zona y enlace de la ficha pública. Las preferencias se basan en necesidades explícitas, no en rasgos protegidos.",
     "discoveryTypes": [
@@ -750,7 +750,7 @@
       "accessCountries": "Only use if explicit country restriction is source-supported",
       "unknown": "Omit unverified metadata; never label unknown as local"
     },
-    "privatePreferences": "City and scope selected by user; no GPS, precise address, inferred nationality or user profile data in scout queries."
+    "privatePreferences": "Optional native browser location permission suggests a supported city on-device. Coordinates are neither stored nor sent to EDGE or research sources. City confirmation is required; manual selection and skipping remain available. No background tracking, precise addresses, inferred nationality or private user profile data in scout queries."
   },
   "liveNetwork": {
     "version": "3.2",
