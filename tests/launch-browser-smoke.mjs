@@ -20,6 +20,9 @@ const connectionItem={...live,id:'life-smoke-cross-interest',title:'SMOKE: cross
 const anticipationItem={...live,id:'life-smoke-anticipation',title:'SMOKE: upcoming event fixture',category:'Access',signal:'EVENT',deadlineDate:null,date:new Date(now-86400000).toISOString().slice(0,10),value:'Fixture only',editorial:{...review('SMOKE: upcoming event fixture','Consultar fuente'),interestFeatures:{desk:'culture',type:'experience',topics:['jazz'],scope:'local'},anticipationFeatures:{kind:'event',timezone:'UTC',sourceUrl:live.url,announcedOn:new Date(now-86400000).toISOString().slice(0,10),milestoneOn:future,evidence:'Fixture: dates announced by the organizer.'}}};
 const pastAnticipationItem={...anticipationItem,id:'life-smoke-past-anticipation',title:'SMOKE: past event fixture',editorial:{...anticipationItem.editorial,headline:'SMOKE: past event fixture',anticipationFeatures:{...anticipationItem.editorial.anticipationFeatures,announcedOn:new Date(now-10*86400000).toISOString().slice(0,10),milestoneOn:past}}};
 let referenceDown=false,editorialDown=false,connectionFixture=false,anticipationFixture=false;
+let editorialAdminFixture=false;
+const adminCandidate={id:'eeeeeeee-0000-4000-8000-000000000888',revision:1,state:'pending',sourceCheckedAt:iso,updatedAt:iso,item:{category:'Access',title:'SMOKE: private editorial candidate',source:'Fixture publisher',url:'https://example.invalid/editorial',description:'Fixture only'},brief:{headline:'SMOKE: private editorial candidate',summary:'Fixture candidate summary',interestFeatures:{desk:'culture',type:'experience',topics:['jazz'],scope:'local'}},evidence:'Fixture: private evidence',reason:'Fixture only'};
+const editorialDashboard=()=>({generatedAt:iso,metrics:{},categories:[],sources:[],runs:[],opportunities:[],users:[],audit:[],limits:{audit:30},editorial:{limit:100,counts:{pending:adminCandidate.state==='pending'?1:0,approved:adminCandidate.state==='approved'?1:0,rejected:0,withdrawn:adminCandidate.state==='withdrawn'?1:0,liveReviews:2,needsRecheck:0},candidates:[adminCandidate]}});
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
 const json=(res,status,obj)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))};
 const server=createServer(async(req,res)=>{
@@ -29,7 +32,17 @@ const server=createServer(async(req,res)=>{
   if(u.pathname==='/api/auction-reference')return json(res,referenceDown?503:200,referenceDown?{error:'Fixture outage'}:reference);
   if(u.pathname==='/api/account'){
    let raw='';for await(const chunk of req)raw+=chunk;
-   const {action}=JSON.parse(raw||'{}');
+   const body=JSON.parse(raw||'{}'),{action}=body;
+   if(editorialAdminFixture){
+    if(action==='admin_access')return json(res,200,{admin:true,mfaVerified:true});
+    if(action==='admin_dashboard')return json(res,200,{dashboard:editorialDashboard()});
+    if(action==='admin_change'){
+     const {operation,payload}=body;
+     if(operation==='editorial_approve'&&payload.confirm===true&&payload.sourceConfirmed===true&&payload.id===adminCandidate.id&&payload.revision===adminCandidate.revision){adminCandidate.state='approved';adminCandidate.revision++;return json(res,200,{result:{ok:true},dashboard:editorialDashboard()})}
+     if(operation==='editorial_withdraw'&&payload.confirm===true&&payload.id===adminCandidate.id&&payload.revision===adminCandidate.revision){adminCandidate.state='withdrawn';adminCandidate.revision++;return json(res,200,{result:{ok:true},dashboard:editorialDashboard()})}
+     return json(res,400,{error:'Fixture: invalid editorial operation'});
+    }
+   }
    if(action==='state')return json(res,200,{user:null,signupEnabled:false});
    if(action==='plans')return json(res,200,{plans:[{id:'free',currency:'MXN',interval_unit:'month',amount_minor:0,billing_enabled:false},{id:'member',currency:'MXN',interval_unit:'month',amount_minor:19900,billing_enabled:false}],billingEnabled:false});
    return json(res,401,{error:'Fixture: restricted access'});
@@ -220,6 +233,24 @@ try{
  await page('/admin.html','!document.querySelector("#gate")?.classList.contains("hidden") && document.querySelector("#message")?.textContent.includes("restricted")');
  assert.equal(await evalJS('document.querySelector("#app").classList.contains("hidden")'),true);
  assert.equal(await evalJS('document.querySelector("#nav").classList.contains("hidden")'),true);
+ // Authenticated admin fixture: real UI, mocked data/actions only, no credentials.
+ editorialAdminFixture=true;
+ await page('/admin.html','!document.querySelector("#nav").classList.contains("hidden")');
+ await evalJS('Array.from(document.querySelectorAll("#nav button")).find(b=>b.textContent==="Editorial Engine").click();true');
+ await until(()=>evalJS('document.querySelector("#app").textContent.includes("SMOKE: private editorial candidate")'),'editorial panel shows pending candidate');
+ assert.ok(await evalJS('!!document.querySelector("#editorialJson")'),'candidate import available');
+ await evalJS('Array.from(document.querySelectorAll("#app button")).find(b=>b.textContent==="Aprobar y publicar").click();true');
+ await until(()=>evalJS('document.querySelector("#confirmDialog").open'),'editorial confirmation opened');
+ await evalJS('document.querySelector("#reason").value="Fixture approval";document.querySelector("#confirmCheck").checked=true;document.querySelector("#confirmForm").requestSubmit();true');
+ assert.equal(await evalJS('document.querySelector("#confirmDialog").open'),true,'requires independent source verification');
+ assert.ok(await evalJS('document.querySelector("#confirmMessage").textContent.includes("fuente original")'),'source confirmation prompt');
+ await evalJS('document.querySelector("#sourceVerified").checked=true;document.querySelector("#confirmForm").requestSubmit();true');
+ await until(()=>evalJS('!document.querySelector("#confirmDialog").open && document.querySelector("#app").textContent.includes("Retirar del feed")'),'editorial approval reflected');
+ assert.equal(adminCandidate.state,'approved');
+ await evalJS('Array.from(document.querySelectorAll("#app button")).find(b=>b.textContent==="Retirar del feed").click();true');
+ await evalJS('document.querySelector("#reason").value="Fixture withdrawal";document.querySelector("#confirmCheck").checked=true;document.querySelector("#confirmForm").requestSubmit();true');
+ await until(()=>evalJS('!document.querySelector("#confirmDialog").open && document.querySelector("#app").textContent.includes("Retirada")'),'editorial withdrawal reflected');
+ assert.equal(adminCandidate.state,'withdrawn');
  assert.deepEqual(exceptions,[],'Uncaught browser exceptions');
  console.log('EDGE 2.0 smoke passed: three mobile/landscape viewport sizes, four-tab navigation, vertical/tap full-screen details, horizontal swipe, undo, keyboard, review/reload, Discover, Auction Intelligence and account access guards.');
 }finally{
