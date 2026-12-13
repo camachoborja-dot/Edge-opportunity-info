@@ -1,0 +1,84 @@
+// EDGE release smoke test: real Chromium, local mock APIs, no secrets or production traffic.
+// Run from repository root with Node 22+ and Chrome/Chromium installed.
+import { createServer } from 'node:http';
+import { readFile, mkdtemp, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { resolve, extname, sep, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import assert from 'node:assert/strict';
+const root=resolve('public'),now=Date.now(),iso=new Date(now).toISOString();
+const future=new Date(now+5*86400000).toISOString().slice(0,10),past=new Date(now-5*86400000).toISOString().slice(0,10);
+const live={id:'indep-smoke-fixture',title:'SMOKE: verified auction fixture',category:'Auctions',signal:'AUCTION NOTICE',value:'Precio de salida de prueba',description:'Fixture for browser test only',source:'Fixture',url:'https://example.invalid',date:iso,serverLastSeen:iso,deadlineDate:future};
+const expired={...live,id:'indep-expired-fixture',title:'SMOKE: expired auction fixture',deadlineDate:past};
+const reference={version:'1.0',currency:'MXN',rows:15,sold:12,paired:12,dataset:'SMOKE reference fixture',cutoff:'2026-09',firstDecision:'2026-01-01',lastDecision:'2026-09-01',source:'Fixture only',license:'CC BY 4.0',sourceUrl:'https://www.datos.gob.mx/dataset/resultado_eventos_comerciales_indep',method:'Fixture methodology',disclaimer:'Not live offers',groups:[{type:'Bienes Muebles',subtype:'Vehículo',rows:12,sold:12,paired:12,medianBase:100,medianSale:150,medianPremiumPct:50},{type:'Bienes Inmuebles',subtype:'Terreno',rows:3,sold:0,paired:0,medianBase:null,medianSale:null,medianPremiumPct:null}]};
+let referenceDown=false;
+const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
+const json=(res,status,obj)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))};
+const server=createServer(async(req,res)=>{
+ try{
+  const u=new URL(req.url,'http://127.0.0.1');
+  if(u.pathname==='/api/feed')return json(res,200,{storage:'supabase',items:[live,expired],statuses:[],fetchedAt:iso,stale:false});
+  if(u.pathname==='/api/auction-reference')return json(res,referenceDown?503:200,referenceDown?{error:'Fixture outage'}:reference);
+  if(u.pathname==='/api/account'){
+   let raw='';for await(const chunk of req)raw+=chunk;
+   const {action}=JSON.parse(raw||'{}');
+   if(action==='state')return json(res,200,{user:null,signupEnabled:false});
+   if(action==='plans')return json(res,200,{plans:[{id:'free',currency:'MXN',interval_unit:'month',amount_minor:0,billing_enabled:false},{id:'member',currency:'MXN',interval_unit:'month',amount_minor:19900,billing_enabled:false}],billingEnabled:false});
+   return json(res,401,{error:'Fixture: restricted access'});
+  }
+  if(u.pathname.startsWith('/api/'))return json(res,404,{error:'Unexpected API'});
+  const file=resolve(root,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));
+  if(!file.startsWith(root+sep))return json(res,403,{error:'Invalid path'});
+  const bytes=await readFile(file);
+  res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(bytes);
+ }catch(e){res.writeHead(404);res.end('not found')}
+});
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(fn,label,ms=15000){
+ const end=Date.now()+ms;
+ while(Date.now()<end){try{const result=await fn();if(result)return result}catch{}await delay(150)}
+ throw Error('Timeout: '+label);
+}
+const profile=await mkdtemp(join(tmpdir(),'edge-smoke-'));
+let chrome,ws;
+try{
+ await new Promise((ok,bad)=>{server.on('error',bad);server.listen(0,'127.0.0.1',ok)});
+ const origin='http://127.0.0.1:'+server.address().port;
+ const binary=process.env.CHROME_BIN||['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
+ if(!binary)throw Error('Chrome/Chromium not found');
+ if(typeof WebSocket!=='function')throw Error('Node 22+ required');
+ chrome=spawn(binary,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--disable-sync','--no-first-run','--no-default-browser-check','--disable-extensions','--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE localhost,EXCLUDE 127.0.0.1','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
+ const port=await until(async()=>{const s=await readFile(join(profile,'DevToolsActivePort'),'utf8');return s.split('\n')[0]},'browser startup');
+ const target=await until(async()=>{const tabs=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();return tabs.find(x=>x.type==='page'&&x.webSocketDebuggerUrl)},'page target');
+ ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((ok,bad)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',bad,{once:true})});
+ let seq=0;const pending=new Map(),exceptions=[];
+ ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);clearTimeout(p.timer);if(m.error)p.reject(Error(m.error.message));else p.resolve(m.result)}else if(m.method==='Runtime.exceptionThrown'){exceptions.push(m.params?.exceptionDetails?.exception?.description||m.params?.exceptionDetails?.text||'JS error')}});
+ const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout '+method))},12000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}))});
+ const evalJS=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Evaluation failed: '+expression);return r.result?.value};
+ const page=async(path,ready)=>{await call('Page.navigate',{url:origin+path});await until(()=>evalJS('location.pathname==='+JSON.stringify(path==='/'?'/':path)+' && ('+ready+')'),'load '+path)};
+ await call('Page.enable');await call('Runtime.enable');
+ await page('/','document.querySelector("#app")?.textContent.includes("SMOKE: verified auction fixture")');
+ assert.equal(await evalJS('document.querySelector("#app").textContent.includes("SMOKE: expired auction fixture")'),false,'expired listing hidden');
+ assert.equal(await evalJS('!!document.querySelector(\'a[href="/auction-intelligence.html"]\')'),true,'reference link');
+ await page('/auction-intelligence.html','document.querySelector("#status")?.textContent.includes("Referencia histórica verificada")');
+ assert.equal(await evalJS('document.querySelectorAll("#rows tr").length'),2);
+ assert.equal(await evalJS('document.querySelectorAll("#chart .chart-row").length'),1);
+ await evalJS('document.querySelector("#type").value="Bienes Inmuebles";document.querySelector("#type").dispatchEvent(new Event("change"));true');
+ assert.equal(await evalJS('document.querySelectorAll("#rows tr").length'),1);
+ assert.equal(await evalJS('document.querySelector("#rows").textContent.includes("Terreno")'),true);
+ referenceDown=true;await evalJS('document.querySelector("#refresh").click();true');
+ await until(()=>evalJS('document.querySelector("#status").textContent.includes("No se muestran cifras de ejemplo")'),'reference failure');
+ assert.equal(await evalJS('document.querySelector("#content").classList.contains("hidden")'),true);
+ await page('/account.html','document.querySelector("#message")?.textContent.includes("Inicia sesión")');
+ assert.equal(await evalJS('document.querySelector("#signupTab").disabled'),true);
+ await page('/membership.html','document.querySelector("#message")?.textContent.includes("plan gratuito")');
+ assert.equal(await evalJS('document.querySelector("#memberAction a")?.getAttribute("href")'),'/account.html');
+ await page('/admin.html','!document.querySelector("#gate")?.classList.contains("hidden") && document.querySelector("#message")?.textContent.includes("restricted")');
+ assert.equal(await evalJS('document.querySelector("#app").classList.contains("hidden")'),true);
+ assert.equal(await evalJS('document.querySelector("#nav").classList.contains("hidden")'),true);
+ assert.deepEqual(exceptions,[],'Uncaught browser exceptions');
+ console.log('EDGE browser smoke passed: Discover, expired notice guard, Auction Intelligence, error state, Account, Membership, Admin guest gate.');
+}finally{
+ if(ws)ws.close();if(chrome)chrome.kill('SIGTERM');server.close();await delay(250);await rm(profile,{recursive:true,force:true,maxRetries:3});
+}
