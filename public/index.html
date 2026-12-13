@@ -125,7 +125,7 @@ async function loadAccount(initial=false){
  state.accountBusy=true;
  try{useAccount(await EdgeAccount.call('state'),{initial});accountNotice('')}
  catch(e){state.accountStatus='error';state.accountUser=null;state.context=EdgeCore.contextSettings();state.swipes=[];state.swipeCurrent=null;state.swipeLast=null;state.cloudIds=[];state.interests=[];state.forYou=false;state.saved=[];state.radars=[];render();accountNotice('No se pudo verificar tu cuenta. Pulsa Actualizar para reintentar.')}
- finally{state.accountBusy=false}
+ finally{state.accountBusy=false;if(state.view==='context')render()}
 }
 async function cloudChange(action,body,x){
  if(state.accountBusy)return;
