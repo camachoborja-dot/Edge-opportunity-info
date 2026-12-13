@@ -1,0 +1,539 @@
+{
+  "version": "1.0",
+  "updated": "2026-12-13",
+  "purpose": "Detectar posibilidades accionables para gustos diversos mediante fuentes públicas, no datos privados de las personas.",
+  "scopes": [
+    "local",
+    "nacional",
+    "global",
+    "digital"
+  ],
+  "desks": [
+    {
+      "id": "travel",
+      "label": "Viajes y escapadas",
+      "category": "Travel",
+      "scope": "cercano · México · mundo",
+      "topics": [
+        "rutas nuevas",
+        "vuelos y trenes",
+        "escapadas",
+        "alojamientos",
+        "experiencias"
+      ],
+      "channels": [
+        "Aerolíneas y ferrocarriles",
+        "Organismos turísticos",
+        "Operadores con inventario autorizado"
+      ],
+      "sources": [
+        {
+          "name": "Volaris",
+          "url": "https://cms.volaris.com/es/informacion-util/sala-de-prensa/conectividad-puebla/",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "label": "Gastronomía y vida social",
+      "category": "Access",
+      "scope": "ciudad · región",
+      "topics": [
+        "restaurantes",
+        "mercados",
+        "ferias gastronómicas",
+        "talleres de cocina",
+        "nuevas aperturas"
+      ],
+      "channels": [
+        "Organizadores",
+        "Guías turísticas oficiales",
+        "Restaurantes y productores"
+      ],
+      "sources": [
+        {
+          "name": "Canal 21 CDMX",
+          "url": "https://noticiasc21.cdmx.gob.mx/noticia/presentan-guia-turistica-para-recorrer-340-mercados-publicos",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "culture",
+      "label": "Arte, cultura y espectáculos",
+      "category": "Access",
+      "scope": "ciudad · México · mundo",
+      "topics": [
+        "conciertos",
+        "teatro",
+        "cine",
+        "exposiciones",
+        "libros",
+        "festivales"
+      ],
+      "channels": [
+        "Carteleras culturales",
+        "Museos",
+        "Promotores oficiales"
+      ],
+      "sources": [
+        {
+          "name": "Cartelera CDMX",
+          "url": "https://cartelera.cdmx.gob.mx/",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "sports",
+      "label": "Deporte y movimiento",
+      "category": "Access",
+      "scope": "ciudad · México · mundo",
+      "topics": [
+        "running",
+        "ciclismo",
+        "fútbol",
+        "tenis",
+        "senderismo",
+        "torneos",
+        "clases"
+      ],
+      "channels": [
+        "Organizadores deportivos",
+        "Federaciones",
+        "Recintos y universidades"
+      ],
+      "sources": [
+        {
+          "name": "Deporte UNAM",
+          "url": "https://deporte.unam.mx/index.php/recintos-deportivos/instalaciones",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "nature",
+      "label": "Naturaleza y aventura",
+      "category": "Global",
+      "scope": "ciudad · región · mundo",
+      "topics": [
+        "observación de aves",
+        "rutas",
+        "astronomía",
+        "parques",
+        "ciencia ciudadana"
+      ],
+      "channels": [
+        "Parques y reservas",
+        "CONABIO",
+        "Observatorios"
+      ],
+      "sources": [
+        {
+          "name": "CONABIO",
+          "url": "https://www.biodiversidad.gob.mx/cienciaciudadana/que-es",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "wellbeing",
+      "label": "Bienestar y autocuidado",
+      "category": "Access",
+      "scope": "ciudad · México · digital",
+      "topics": [
+        "meditación",
+        "descanso",
+        "recreación",
+        "hábitos saludables",
+        "espacios de bienestar"
+      ],
+      "channels": [
+        "Instituciones de salud pública",
+        "Organizadores de actividades",
+        "Programas de bienestar"
+      ],
+      "sources": []
+    },
+    {
+      "id": "pets",
+      "label": "Mascotas y animales",
+      "category": "Global",
+      "scope": "ciudad · región",
+      "topics": [
+        "adopciones",
+        "actividades pet friendly",
+        "educación sobre cuidado responsable"
+      ],
+      "channels": [
+        "Refugios y protectoras",
+        "Organizaciones de bienestar animal",
+        "Autoridades locales"
+      ],
+      "sources": []
+    },
+    {
+      "id": "family",
+      "label": "Familia y tiempo compartido",
+      "category": "Access",
+      "scope": "ciudad · región",
+      "topics": [
+        "talleres",
+        "planes familiares",
+        "actividades intergeneracionales",
+        "vacaciones"
+      ],
+      "channels": [
+        "Museos",
+        "Bibliotecas",
+        "Programas culturales"
+      ],
+      "sources": [
+        {
+          "name": "Cultura CDMX",
+          "url": "https://www.cultura.cdmx.gob.mx/comunicacion/nota/483-26",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "community",
+      "label": "Comunidad y conexiones",
+      "category": "Global",
+      "scope": "ciudad · México · digital",
+      "topics": [
+        "voluntariado",
+        "clubes",
+        "encuentros de aficiones",
+        "intercambio cultural"
+      ],
+      "channels": [
+        "Organizaciones civiles",
+        "Universidades",
+        "Organizadores de encuentros"
+      ],
+      "sources": [
+        {
+          "name": "Cruz Roja Mexicana",
+          "url": "https://www.cruzrojamexicana.org.mx/participa/hazte-voluntario",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "learning",
+      "label": "Aprendizaje y habilidades",
+      "category": "Trends",
+      "scope": "ciudad · México · digital",
+      "topics": [
+        "cursos",
+        "idiomas",
+        "becas",
+        "talleres",
+        "lectura",
+        "certificaciones"
+      ],
+      "channels": [
+        "Universidades",
+        "Instituciones educativas",
+        "Plataformas oficiales"
+      ],
+      "sources": [
+        {
+          "name": "Educación Continua UNAM",
+          "url": "https://educacioncontinua.unam.mx/index.php/actividad/oferta",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "technology",
+      "label": "IA, tecnología e innovación",
+      "category": "Trends",
+      "scope": "México · mundo · digital",
+      "topics": [
+        "herramientas de IA",
+        "software",
+        "gadgets",
+        "nuevos productos",
+        "automatización"
+      ],
+      "channels": [
+        "Blogs oficiales de producto",
+        "Repositorios públicos",
+        "Comunidades técnicas"
+      ],
+      "sources": [
+        {
+          "name": "Hacker News",
+          "url": "https://github.com/HackerNews/API",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "career",
+      "label": "Carrera y desarrollo profesional",
+      "category": "Career",
+      "scope": "ciudad · México · remoto",
+      "topics": [
+        "puestos diferenciales",
+        "networking",
+        "mentoría",
+        "programas de formación",
+        "nuevas empresas"
+      ],
+      "channels": [
+        "Portales oficiales de empleadores",
+        "Asociaciones profesionales",
+        "Universidades"
+      ],
+      "sources": [
+        {
+          "name": "Lever",
+          "url": "https://github.com/lever/postings-api",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "business",
+      "label": "Negocios y emprendimiento",
+      "category": "Business",
+      "scope": "ciudad · México · mundo",
+      "topics": [
+        "licitaciones",
+        "colaboraciones",
+        "negocios en venta",
+        "ferias comerciales",
+        "convocatorias"
+      ],
+      "channels": [
+        "Compradores institucionales",
+        "Incubadoras",
+        "Organizadores empresariales"
+      ],
+      "sources": [
+        {
+          "name": "Banco Mundial",
+          "url": "https://datacatalog.worldbank.org/search/dataset/0037795/world-bank-procurement-notices",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "money",
+      "label": "Dinero y decisiones financieras",
+      "category": "Money",
+      "scope": "México · mundo",
+      "topics": [
+        "comparadores",
+        "comisiones",
+        "instrumentos",
+        "beneficios",
+        "educación financiera"
+      ],
+      "channels": [
+        "Reguladores",
+        "Proveedores oficiales",
+        "Comparadores transparentes"
+      ],
+      "sources": [
+        {
+          "name": "CONDUSEF",
+          "url": "https://www.gob.mx/condusef/articulos/revisa-compara-decide-426183?idiom=es",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "shopping",
+      "label": "Compras inteligentes",
+      "category": "Shopping",
+      "scope": "ciudad · México · digital",
+      "topics": [
+        "precios comparables",
+        "ofertas verificables",
+        "liquidaciones",
+        "derechos de consumo"
+      ],
+      "channels": [
+        "PROFECO",
+        "Tiendas y marcas oficiales",
+        "Feeds autorizados"
+      ],
+      "sources": [
+        {
+          "name": "PROFECO",
+          "url": "https://qqp.profeco.gob.mx/",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "label": "Hogar, diseño y reformas",
+      "category": "Shopping",
+      "scope": "ciudad · México · digital",
+      "topics": [
+        "mobiliario",
+        "decoración",
+        "diseño",
+        "materiales",
+        "ferias",
+        "soluciones domésticas"
+      ],
+      "channels": [
+        "Marcas y fabricantes",
+        "Ferias de diseño",
+        "Comparadores de consumo"
+      ],
+      "sources": []
+    },
+    {
+      "id": "style",
+      "label": "Moda, belleza y lujo",
+      "category": "Luxury",
+      "scope": "ciudad · México · mundo",
+      "topics": [
+        "diseñadores",
+        "nuevas colecciones",
+        "accesorios",
+        "belleza",
+        "piezas de autor"
+      ],
+      "channels": [
+        "Marcas oficiales",
+        "Ferias",
+        "Distribuidores autorizados"
+      ],
+      "sources": []
+    },
+    {
+      "id": "assets",
+      "label": "Inmuebles y patrimonio",
+      "category": "Real Estate",
+      "scope": "ciudad · México · mundo",
+      "topics": [
+        "inmuebles",
+        "subastas inmobiliarias",
+        "arrendamientos",
+        "referencias históricas"
+      ],
+      "channels": [
+        "Organismos oficiales",
+        "Portales con permisos",
+        "Instituciones de datos"
+      ],
+      "sources": [
+        {
+          "name": "INDEP",
+          "url": "https://subastas.indep.gob.mx/Paginas/Subastas.aspx",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "mobility",
+      "label": "Autos y movilidad",
+      "category": "Automotive",
+      "scope": "ciudad · México · mundo",
+      "topics": [
+        "automóviles",
+        "motocicletas",
+        "subastas",
+        "transporte",
+        "movilidad eléctrica"
+      ],
+      "channels": [
+        "Fabricantes",
+        "Organismos de transporte",
+        "Subastas oficiales"
+      ],
+      "sources": [
+        {
+          "name": "INDEP",
+          "url": "https://subastas.indep.gob.mx/Paginas/default.aspx",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "collecting",
+      "label": "Coleccionismo y hallazgos",
+      "category": "Auctions",
+      "scope": "México · mundo",
+      "topics": [
+        "arte",
+        "relojes",
+        "libros raros",
+        "objetos de colección",
+        "subastas"
+      ],
+      "channels": [
+        "Casas de subastas",
+        "Museos",
+        "Comercios autorizados"
+      ],
+      "sources": [
+        {
+          "name": "INDEP",
+          "url": "https://subastas.indep.gob.mx/Paginas/Subastas.aspx",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "hobbies",
+      "label": "Aficiones y creatividad",
+      "category": "Trends",
+      "scope": "ciudad · México · digital",
+      "topics": [
+        "fotografía",
+        "música",
+        "juegos",
+        "manualidades",
+        "escritura",
+        "DIY"
+      ],
+      "channels": [
+        "Talleres",
+        "Universidades",
+        "Comunidades abiertas"
+      ],
+      "sources": [
+        {
+          "name": "Educación Continua UNAM",
+          "url": "https://educacioncontinua.unam.mx/index.php/actividad/oferta",
+          "status": "identified"
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "label": "Entorno y cambios útiles",
+      "category": "Global",
+      "scope": "ciudad · México · mundo",
+      "topics": [
+        "servicios nuevos",
+        "infraestructura",
+        "cambios de acceso",
+        "convocatorias públicas",
+        "herramientas cívicas"
+      ],
+      "channels": [
+        "Comunicados institucionales",
+        "Datos abiertos",
+        "Organismos técnicos"
+      ],
+      "sources": []
+    }
+  ],
+  "editorial": {
+    "freshness": "Verificar la fecha de publicación, fecha de vigencia y evidencia antes de aprobar.",
+    "sourceRule": "Consultar fuentes originales; no hacer scraping restringido ni acceder a cuentas personales.",
+    "coverage": "Priorizar áreas sin contenido aprobado. No confundir fuente identificada con conector activo.",
+    "privacy": "Ubicación solo a nivel de ciudad/región elegida y preferencias explícitas; sin geolocalización precisa ni inferencias sensibles."
+  }
+}
