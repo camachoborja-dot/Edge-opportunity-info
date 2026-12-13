@@ -19,7 +19,9 @@ const reference={version:'1.0',currency:'MXN',rows:15,sold:12,paired:12,dataset:
 const connectionItem={...live,id:'life-smoke-cross-interest',title:'SMOKE: cross-interest fixture',category:'Travel',signal:'EVENT',deadlineDate:null,value:'Fixture only',editorial:{...review('SMOKE: cross-interest fixture','Consultar fuente'),interestFeatures:{desk:'travel',type:'experience',topics:['architecture','japanese-food','boutique-hotels'],scope:'national'}}};
 const anticipationItem={...live,id:'life-smoke-anticipation',title:'SMOKE: upcoming event fixture',category:'Access',signal:'EVENT',deadlineDate:null,date:new Date(now-86400000).toISOString().slice(0,10),value:'Fixture only',editorial:{...review('SMOKE: upcoming event fixture','Consultar fuente'),interestFeatures:{desk:'culture',type:'experience',topics:['jazz'],scope:'local'},anticipationFeatures:{kind:'event',timezone:'UTC',sourceUrl:live.url,announcedOn:new Date(now-86400000).toISOString().slice(0,10),milestoneOn:future,evidence:'Fixture: dates announced by the organizer.'}}};
 const pastAnticipationItem={...anticipationItem,id:'life-smoke-past-anticipation',title:'SMOKE: past event fixture',editorial:{...anticipationItem.editorial,headline:'SMOKE: past event fixture',anticipationFeatures:{...anticipationItem.editorial.anticipationFeatures,announcedOn:new Date(now-10*86400000).toISOString().slice(0,10),milestoneOn:past}}};
-let referenceDown=false,editorialDown=false,connectionFixture=false,anticipationFixture=false;
+const geoFixture=(id,city,country)=>({...live,id:'life-smoke-geo-'+id,title:'SMOKE: '+id+' local fixture',category:'Access',signal:'EVENT',deadlineDate:null,value:'Fixture only',editorial:{...review('SMOKE: '+id+' local fixture','Consultar fuente'),interestFeatures:{desk:'food',type:'recommendation',topics:['restaurants'],scope:'local'},contextFeatures:{cities:[city],country}}});
+const geoItems=[geoFixture('cdmx','cdmx','MX'),geoFixture('monterrey','monterrey','MX'),geoFixture('madrid','madrid','ES')];
+let referenceDown=false,editorialDown=false,connectionFixture=false,anticipationFixture=false,geographyFixture=false;
 let editorialAdminFixture=false;
 const adminCandidate={id:'eeeeeeee-0000-4000-8000-000000000888',revision:1,state:'pending',sourceCheckedAt:iso,updatedAt:iso,item:{category:'Access',title:'SMOKE: private editorial candidate',source:'Fixture publisher',url:'https://example.invalid/editorial',description:'Fixture only'},brief:{headline:'SMOKE: private editorial candidate',summary:'Fixture candidate summary',interestFeatures:{desk:'culture',type:'experience',topics:['jazz'],scope:'local'}},evidence:'Fixture: private evidence',reason:'Fixture only'};
 const editorialDashboard=()=>({generatedAt:iso,metrics:{},categories:[],sources:[],runs:[],opportunities:[],users:[],audit:[],limits:{audit:30},editorial:{limit:100,counts:{pending:adminCandidate.state==='pending'?1:0,approved:adminCandidate.state==='approved'?1:0,rejected:0,withdrawn:adminCandidate.state==='withdrawn'?1:0,liveReviews:2,needsRecheck:0},candidates:[adminCandidate]}});
@@ -28,7 +30,7 @@ const json=(res,status,obj)=>{res.writeHead(status,{'Content-Type':'application/
 const server=createServer(async(req,res)=>{
  try{
   const u=new URL(req.url,'http://127.0.0.1');
-  if(u.pathname==='/api/feed')return json(res,200,{storage:'supabase',items:[live,business,expired,raw,staleReview,...(connectionFixture?[connectionItem]:[]),...(anticipationFixture?[anticipationItem,pastAnticipationItem]:[])],editorialStatus:editorialDown?'unavailable':'ok',statuses:[],fetchedAt:iso,stale:false});
+  if(u.pathname==='/api/feed')return json(res,200,{storage:'supabase',items:[live,business,expired,raw,staleReview,...(connectionFixture?[connectionItem]:[]),...(anticipationFixture?[anticipationItem,pastAnticipationItem]:[]),...(geographyFixture?geoItems:[])],editorialStatus:editorialDown?'unavailable':'ok',statuses:[],fetchedAt:iso,stale:false});
   if(u.pathname==='/api/auction-reference')return json(res,referenceDown?503:200,referenceDown?{error:'Fixture outage'}:reference);
   if(u.pathname==='/api/account'){
    let raw='';for await(const chunk of req)raw+=chunk;
@@ -225,6 +227,25 @@ try{
  await evalJS('document.querySelector(".edge-empty [data-anticipation-toggle]").click();true');
  await until(()=>evalJS('!!document.querySelector("#swipeCard")'),'return to full discovery');
  anticipationFixture=false;
+ await evalJS('localStorage.removeItem("edge.swipes.v1");true');
+ // User-relative location: verified city match, no unrelated venue in local scope.
+ geographyFixture=true;
+ await page('/?view=context','!!document.querySelector("#contextGeoScope")');
+ await until(()=>evalJS('!document.querySelector("#contextform button[type=submit]").disabled'),'geographic controls ready');
+ await evalJS('document.querySelector("#contextCity").value="monterrey";document.querySelector("#contextGeoScope").value="city";document.querySelector("#contextform").requestSubmit();true');
+ await until(()=>evalJS('document.querySelector("#swipeCard")?.textContent.includes("SMOKE: monterrey local fixture")'),'Monterrey-only discovery');
+ assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.context.v1")).geoScope'),'city','scope persisted');
+ await evalJS('document.querySelector("[data-swipe=like]").click();true');
+ await until(()=>evalJS('document.querySelector("#app").textContent.includes("Sin nuevos descubrimientos en esta ubicación.")'),'no substitution from other cities');
+ await evalJS('document.querySelector(".edge-context-button").click();true');
+ await until(()=>evalJS('!!document.querySelector("#contextGeoScope")'),'change geographic context');
+ await evalJS('document.querySelector("#contextCity").value="madrid";document.querySelector("#contextform").requestSubmit();true');
+ await until(()=>evalJS('document.querySelector("#swipeCard")?.textContent.includes("SMOKE: madrid local fixture")'),'locality relative to chosen city');
+ await evalJS('document.querySelector(".edge-context-button").click();true');
+ await until(()=>evalJS('!document.querySelector("[data-context-reset]")?.disabled'),'context reset ready');
+ await evalJS('document.querySelector("[data-context-reset]").click();true');
+ await until(()=>evalJS('document.querySelector(".edge-context-button")?.textContent.includes("Para mí")'),'geographic context reset');
+ geographyFixture=false;
  await evalJS('localStorage.removeItem("edge.swipes.v1");true');
  await page('/account.html','document.querySelector("#message")?.textContent.includes("Inicia sesión")');
  assert.equal(await evalJS('document.querySelector("#signupTab").disabled'),true);
