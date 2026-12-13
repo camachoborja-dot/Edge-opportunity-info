@@ -16,7 +16,7 @@ async function load(){
  $('status').textContent='Consultando…';$('refresh').disabled=true;
  try{const response=await fetch('/edge-scout-network.json',{cache:'no-store'});if(!response.ok)throw Error();const manifest=await response.json();if(!Array.isArray(manifest.desks)||!manifest.currentDeskAssignments)throw Error();let available=false,rows=[];try{const feed=await fetch('/api/feed',{cache:'no-store'});if(feed.ok){const data=await feed.json();available=data.editorialStatus==='ok'&&!data.stale&&Array.isArray(data.items);if(available)rows=data.items.filter(current)}}catch{}
  const known=new Set(manifest.desks.map(d=>d.id)),counts=new Map();let unclassified=0;
- for(const x of rows){const d=manifest.currentDeskAssignments[x.id];if(known.has(d))counts.set(d,(counts.get(d)||0)+1);else unclassified++}
+ for(const x of rows){const d=x.editorial?.interestFeatures?.desk||manifest.currentDeskAssignments[x.id];if(known.has(d))counts.set(d,(counts.get(d)||0)+1);else unclassified++}
  model={manifest,counts,available};const sourceCount=new Set(manifest.desks.flatMap(d=>d.sources.map(s=>s.url))).size;
  const stats=[['Territorios',manifest.desks.length],['Temas de búsqueda',manifest.desks.reduce((n,d)=>n+d.topics.length,0)],['Fuentes identificadas',sourceCount],['Territorios con selección',available?counts.size+' / '+manifest.desks.length:'—']];
  $('stats').replaceChildren(...stats.map(([l,v])=>{const c=make('div',undefined,'metric');c.append(make('strong',v),make('small',l));return c}));
