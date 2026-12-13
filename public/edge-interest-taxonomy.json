@@ -1,0 +1,198 @@
+{
+  "version": "2.3",
+  "desks": [
+    "travel",
+    "food",
+    "culture",
+    "sports",
+    "nature",
+    "wellbeing",
+    "pets",
+    "family",
+    "community",
+    "learning",
+    "technology",
+    "career",
+    "business",
+    "money",
+    "shopping",
+    "home",
+    "style",
+    "assets",
+    "mobility",
+    "collecting",
+    "hobbies",
+    "world"
+  ],
+  "topics": {
+    "restaurants": "Restaurantes",
+    "japanese-food": "Gastronomía japonesa",
+    "cafes": "Cafeterías",
+    "gastronomy": "Gastronomía",
+    "fine-dining": "Cocina de autor",
+    "rentals": "Alquileres",
+    "furnished": "Espacios amueblados",
+    "architecture": "Arquitectura",
+    "interior-design": "Diseño de interiores",
+    "housing": "Vivienda",
+    "air-travel": "Viajes en avión",
+    "beaches": "Playas",
+    "city-breaks": "Escapadas urbanas",
+    "international-travel": "Viajes internacionales",
+    "boutique-hotels": "Hoteles boutique",
+    "nature-travel": "Viajes de naturaleza",
+    "live-music": "Música en vivo",
+    "jazz": "Jazz",
+    "cinema": "Cine",
+    "museums": "Museos",
+    "exhibitions": "Exposiciones",
+    "astronomy": "Astronomía",
+    "workshops": "Talleres",
+    "language-learning": "Idiomas",
+    "ai": "Inteligencia artificial",
+    "automation": "Automatización",
+    "software": "Software",
+    "data": "Datos y analítica",
+    "photography": "Fotografía",
+    "books": "Libros",
+    "running": "Running",
+    "cycling": "Ciclismo",
+    "football": "Fútbol",
+    "tennis": "Tenis",
+    "outdoors": "Aire libre",
+    "pets": "Mascotas",
+    "volunteering": "Voluntariado",
+    "community-events": "Encuentros",
+    "design": "Diseño",
+    "fashion": "Moda",
+    "watches": "Relojes",
+    "vehicles": "Vehículos",
+    "real-estate": "Inmuebles",
+    "auctions": "Subastas",
+    "price-comparison": "Comparación de precios",
+    "consumer-tools": "Herramientas de consumo",
+    "personal-finance": "Finanzas personales",
+    "training": "Formación",
+    "professional-events": "Eventos profesionales",
+    "business-services": "Servicios empresariales",
+    "public-contracts": "Contratación pública",
+    "environment": "Medio ambiente",
+    "water": "Agua y saneamiento",
+    "retail": "Comercio",
+    "gadgets": "Gadgets",
+    "creative-projects": "Proyectos creativos",
+    "live-events": "Eventos presenciales",
+    "courses-online": "Cursos en línea"
+  },
+  "types": [
+    "recommendation",
+    "new_opening",
+    "new_rental",
+    "experience",
+    "launch",
+    "offer",
+    "resource",
+    "opportunity"
+  ],
+  "scopes": [
+    "local",
+    "national",
+    "global",
+    "digital"
+  ],
+  "assignments": {
+    "indep-smm06-smi02-2026-12": {
+      "desk": "mobility",
+      "type": "opportunity",
+      "topics": [
+        "vehicles",
+        "real-estate",
+        "auctions"
+      ],
+      "scope": "national"
+    },
+    "wbproc-OP00484722": {
+      "desk": "business",
+      "type": "opportunity",
+      "topics": [
+        "public-contracts",
+        "software",
+        "data",
+        "water"
+      ],
+      "scope": "global"
+    },
+    "wbproc-OP00486344": {
+      "desk": "business",
+      "type": "opportunity",
+      "topics": [
+        "public-contracts",
+        "software",
+        "environment"
+      ],
+      "scope": "global"
+    },
+    "wbproc-OP00486595": {
+      "desk": "business",
+      "type": "opportunity",
+      "topics": [
+        "public-contracts",
+        "software",
+        "business-services",
+        "water"
+      ],
+      "scope": "global"
+    },
+    "life-unam-agentes-ia-2027-01": {
+      "desk": "learning",
+      "type": "experience",
+      "topics": [
+        "ai",
+        "automation",
+        "training",
+        "courses-online"
+      ],
+      "scope": "digital"
+    },
+    "life-volaris-puebla-conexiones-dic-2026": {
+      "desk": "travel",
+      "type": "launch",
+      "topics": [
+        "air-travel",
+        "beaches",
+        "international-travel"
+      ],
+      "scope": "national"
+    },
+    "life-lospinos-posadas-bosque-2026": {
+      "desk": "culture",
+      "type": "experience",
+      "topics": [
+        "live-music",
+        "cinema",
+        "astronomy",
+        "outdoors"
+      ],
+      "scope": "local"
+    },
+    "life-profeco-compara-precios-dic-2026": {
+      "desk": "shopping",
+      "type": "resource",
+      "topics": [
+        "price-comparison",
+        "consumer-tools"
+      ],
+      "scope": "digital"
+    },
+    "life-cdmx-luces-invierno-2026": {
+      "desk": "culture",
+      "type": "experience",
+      "topics": [
+        "live-music",
+        "jazz",
+        "live-events"
+      ],
+      "scope": "local"
+    }
+  }
+}
