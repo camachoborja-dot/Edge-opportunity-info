@@ -1,0 +1,69 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b1014"><title>EDGE — Membership</title><style>
+:root{color-scheme:dark;--bg:#0b1014;--panel:#141c22;--border:#2b373d;--fg:#f2f3f0;--muted:#a0aeb7;--green:#91edb1}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,sans-serif}main{max-width:960px;margin:auto;padding:24px 18px 64px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:45px}.brand{font-size:36px;font-weight:950;letter-spacing:-2px;text-decoration:none;color:var(--fg)}.brand b,.kicker{color:var(--green)}.kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800}h1{font-size:clamp(40px,8vw,68px);letter-spacing:-3px;line-height:1.03;margin:12px 0}h2{font-size:23px;margin:6px 0}p{color:var(--muted);margin:8px 0}a{color:var(--green)}.plans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0}.panel{padding:24px;background:var(--panel);border:1px solid var(--border);border-radius:15px;margin:14px 0}.plans .panel{margin:0;display:flex;flex-direction:column}.premium{border-color:#547a62}.price{font-size:44px;font-weight:850;letter-spacing:-1.8px;margin:14px 0}.price small{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0}.features{list-style:none;padding:0;display:grid;gap:10px;flex:1;margin:8px 0 20px}.features li{display:flex;gap:8px}.features li:before{content:"✓";color:var(--green)}button,.button{font:inherit;cursor:pointer;border:1px solid var(--border);background:#1b252b;color:var(--fg);padding:11px 14px;border-radius:9px;text-decoration:none;display:inline-block}.primary{background:var(--green);color:#0b2013;font-weight:750;border-color:var(--green)}button:disabled{opacity:.5;cursor:default}.notice{padding:12px;background:#192329;border:1px solid var(--border);border-radius:9px;font-size:13px}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.muted{font-size:12px;color:var(--muted)}.hidden{display:none!important}.archive-list{display:grid;gap:10px;margin:14px 0}.archive-item{border:1px solid var(--border);border-radius:10px;padding:14px;background:#10171c}.archive-item summary{cursor:pointer;font-weight:650}.archive-item ul{font-size:12px;padding-left:20px}.archive-item p{overflow-wrap:anywhere}.archive-item a{font-size:13px}.filter{display:flex;gap:8px;flex-wrap:wrap}input,select{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--border);background:#10171c;color:var(--fg)}input{flex:1;min-width:160px}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:3px}#message{min-height:22px;color:var(--green);font-size:13px}@media(max-width:630px){.plans{grid-template-columns:1fr}.panel{padding:18px}header{margin-bottom:28px}}
+</style></head><body><main>
+<header><a class="brand" href="/">EDGE<b>.</b></a><a href="/account.html">Mi cuenta ↗</a></header>
+<div class="kicker">Private intelligence / Membership</div><h1>Go beyond<br>the obvious.</h1><p>Descubre el mercado. Construye tu propia inteligencia.</p>
+<div class="plans"><section class="panel"><div class="kicker">EDGE FREE</div><div class="price" id="freePrice">$0 <small>MXN / mes</small></div><h2>Discover</h2><ul class="features"><li>Feed público de los mercados disponibles</li><li>EDGE Score y fuentes originales</li><li>Radares y favoritos con cuenta</li><li>Histórico básico disponible</li></ul><a class="button" href="/">Explorar gratis</a></section>
+<section class="panel premium"><div class="kicker">EDGE MEMBER · PROPUESTA</div><div class="price" id="memberPrice">$199 <small>MXN / mes</small></div><h2>Intelligence+</h2><ul class="features"><li>Todo lo incluido en Free</li><li>Archivo de señales de los últimos 30 días</li><li>Hasta 100 observaciones por registro</li><li>Análisis económico y alertas avanzadas previstos</li></ul><div id="memberAction"><a class="button" href="/account.html">Iniciar sesión</a></div><p class="muted" id="planHint">El plan de pago aún no está disponible.</p></section></div>
+<div class="notice"><b>Sin cobros durante el piloto.</b> No se solicita tarjeta. Registrar interés no activa una suscripción, periodo de prueba ni renovación. Las fuentes actuales cubren solo los mercados disponibles; las demás se incorporarán posteriormente.</div>
+<p id="message" role="status" aria-live="polite">Consultando planes y cuenta…</p>
+<section class="panel hidden" id="accountState"><div class="kicker">Tu membresía</div><h2 id="currentPlan">EDGE Free</h2><p id="statusText"></p><div class="actions" id="accountActions"></div></section>
+<section class="panel hidden" id="archivePanel"><div class="kicker">Intelligence archive</div><h2>Archivo ampliado</h2><p id="archiveSummary"></p><p class="muted">Observaciones guardadas por EDGE; no acreditan vigencia, ahorro ni rentabilidad. Se conservan registros que ya no aparecen en el feed actual.</p><div class="filter"><input id="archiveQuery" type="search" placeholder="Buscar señal, categoría o fuente" aria-label="Buscar archivo"><select id="archiveCategory" aria-label="Mercado"><option value="">Todos los mercados</option></select></div><div class="archive-list" id="archiveList"></div></section>
+<p class="muted">Precio propuesto, sin impuestos ni condiciones comerciales definitivas confirmadas. Pagos y lanzamiento público pendientes de autorización.</p>
+</main><script src="/edge-account.js"></script><script>
+'use strict';
+const $=id=>document.getElementById(id);
+let current=null,busy=false,archive=null,catalogOk=false;
+const msg=s=>{$('message').textContent=s||''};
+function make(tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el}
+function button(label,fn,cls=''){const b=make('button',label,cls);b.type='button';b.disabled=busy;b.onclick=fn;return b}
+function money(p){return new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:2,minimumFractionDigits:0}).format(p.amount_minor/100)}
+function renderPlans(d){
+ const free=d.plans?.find(p=>p.id==='free'&&p.currency==='MXN'&&p.interval_unit==='month'&&p.amount_minor===0);
+ const member=d.plans?.find(p=>p.id==='member'&&p.currency==='MXN'&&p.interval_unit==='month'&&Number.isInteger(p.amount_minor)&&p.amount_minor>=0);
+ catalogOk=!!(free&&member&&d.billingEnabled===false&&free.billing_enabled===false&&member.billing_enabled===false);
+ if(!catalogOk){$('planHint').textContent='Catálogo no verificado. No se admiten cambios de plan.';return}
+ for(const [id,p] of [['freePrice',free],['memberPrice',member]]){$(id).replaceChildren(document.createTextNode(money(p)+' '),make('small','MXN / mes'))}
+}
+function renderState(d){
+ current=d.user?d:null;
+ const a=$('accountActions'),b=$('memberAction');a.replaceChildren();b.replaceChildren();
+ $('accountState').classList.toggle('hidden',!current);
+ if(!current){const link=make('a','Iniciar sesión','button');link.href='/account.html';b.append(link);$('archivePanel').classList.add('hidden');$('archiveList').replaceChildren();archive=null;return}
+ const m=d.membership||{},active=m.premium===true&&m.plan==='member';
+ $('currentPlan').textContent=active?'EDGE Member':'EDGE Free';
+ $('statusText').textContent=active?'Acceso habilitado hasta '+dateText(m.periodEnd)+(m.cancelAtPeriodEnd?' · finaliza al terminar el periodo.':'.'):m.status&&m.status!=='none'?'No tienes acceso premium vigente. Estado: '+String(m.status):'Acceso gratuito. No hay suscripción ni cobro activo.';
+ if(active){b.append(button('Abrir archivo ampliado',loadArchive,'primary'));a.append(button('Consultar archivo',loadArchive));}
+ else{
+  archive=null;$('archivePanel').classList.add('hidden');$('archiveList').replaceChildren();
+  if(m.interested){b.append(make('span','Interés registrado','muted'));a.append(button('Retirar mi interés',()=>changeInterest(false)))}
+  else{const btn=button('Me interesa EDGE Member',()=>changeInterest(true),'primary');btn.disabled=busy||!catalogOk;b.append(btn)}
+ }
+}
+async function changeInterest(on){if(busy||!current||!catalogOk)return;busy=true;renderState(current);msg('Guardando…');try{const d=await EdgeAccount.call(on?'membership_interest':'membership_withdraw');busy=false;renderState(d);msg(on?'Interés guardado. No se ha generado ningún cobro.':'Interés retirado.')}catch(e){busy=false;renderState(current||{user:null});msg(e.message)}}
+function dateText(v){const d=new Date(v||'');return Number.isFinite(d.getTime())?d.toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'}):'fecha no indicada'}
+function safeLink(v){try{const u=new URL(v);return /^https?:$/.test(u.protocol)?u.href:null}catch{return null}}
+function renderArchive(){
+ const target=$('archiveList');target.replaceChildren();if(!archive)return;
+ const q=$('archiveQuery').value.trim().toLowerCase(),c=$('archiveCategory').value;
+ const items=archive.items.filter(x=>(!c||x.category===c)&&(!q||[x.title,x.category,x.source,x.value].some(v=>String(v||'').toLowerCase().includes(q))));
+ if(!items.length){target.append(make('p','No hay registros para estos filtros.'));return}
+ for(const x of items){const details=make('details',undefined,'archive-item');details.append(make('summary',String(x.title||'Señal')+' · '+String(x.value||'')));details.append(make('p',String(x.category||'')+' · '+String(x.source||'')+' · Última observación: '+dateText(x.lastSeen),'muted'));details.append(make('p','Observaciones registradas: '+String(x.observationCount??0)));const list=make('ul');for(const o of Array.isArray(x.observations)?x.observations:[])list.append(make('li',dateText(o.at)+' · '+String(o.value??'')));details.append(list);const u=safeLink(x.url);if(u){const link=make('a','Consultar fuente original ↗');link.href=u;link.target='_blank';link.rel='noopener noreferrer';details.append(link)}target.append(details)}
+}
+async function loadArchive(){
+ if(busy||current?.membership?.premium!==true)return;busy=true;renderState(current);msg('Verificando acceso…');
+ try{const d=await EdgeAccount.call('premium_archive');if(!Array.isArray(d.archive?.items))throw Error('Archivo no disponible.');archive=d.archive;$('archivePanel').classList.remove('hidden');$('archiveSummary').textContent=archive.items.length+' registros archivados · Ventana de '+archive.windowDays+' días · Actualizado '+dateText(archive.publishedAt);renderArchive();msg('Acceso verificado.');$('archivePanel').scrollIntoView({behavior:'smooth',block:'start'})}
+ catch(e){archive=null;$('archivePanel').classList.add('hidden');$('archiveList').replaceChildren();msg(e.message);if(e.status===401||e.status===403){try{current=await EdgeAccount.call('state')}catch{current=null}}}
+ finally{busy=false;renderState(current||{user:null})}
+}
+async function init(){
+ try{renderPlans(await EdgeAccount.call('plans'))}catch{catalogOk=false;$('planHint').textContent='No se pudo verificar el catálogo. Pagos desactivados.'}
+ try{renderState(await EdgeAccount.call('state'));msg(current?'Estado de cuenta verificado.':'Explora el plan gratuito o accede a tu cuenta.')}catch(e){renderState({user:null});msg(e.message)}
+}
+for(const [k,l] of EdgeAccount.categories){const opt=make('option',l);opt.value=k;$('archiveCategory').append(opt)}
+$('archiveQuery').oninput=renderArchive;$('archiveCategory').onchange=renderArchive;
+// Clear private data before a page can be retained in the back/forward cache.
+window.addEventListener('pagehide',()=>{archive=null;current=null;$('archiveList').replaceChildren();$('archivePanel').classList.add('hidden');$('accountState').classList.add('hidden')});
+window.addEventListener('pageshow',e=>{if(e.persisted)init()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&current&&!busy){archive=null;$('archiveList').replaceChildren();$('archivePanel').classList.add('hidden');init()}});
+init();
+</script></body></html>
