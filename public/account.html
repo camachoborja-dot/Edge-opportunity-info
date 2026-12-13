@@ -22,7 +22,7 @@
  <p id="onboardingText">Selecciona los mercados que te interesan.</p>
  <form id="preferencesForm"><div class="interests" id="interestGrid"></div><button class="primary" type="submit" id="savePrefs">Guardar intereses</button></form>
  <div class="notice">Tus preferencias, radares y favoritos de cuenta se guardan de forma privada en Supabase. Los datos de invitado se mantienen separados en este navegador.</div>
- <div class="counts"><div class="metric"><b id="radarCount">0</b>Radares</div><div class="metric"><b id="savedCount">0</b>Guardadas</div></div>
+ <div class="notice"><b id="accountPlan">EDGE Free</b><p id="accountPlanStatus">Sin cargos activos.</p><a href="/membership.html">Consultar membresía ↗</a></div><div class="counts"><div class="metric"><b id="radarCount">0</b>Radares</div><div class="metric"><b id="savedCount">0</b>Guardadas</div></div>
  <div class="actions"><a class="button primary" href="/?view=discover">Descubrir para mí</a><a class="button" href="/?view=radar">Mis radares</a><a class="button" href="/?view=saved">Mis guardadas</a><button id="logout" type="button">Cerrar sesión</button></div>
 </section>
 <p class="small">MVP de prueba. Las funciones de pago y alertas de miembros no están activadas.</p>
@@ -38,6 +38,7 @@ function display(d){
  $('guest').classList.toggle('hidden',!!current);$('member').classList.toggle('hidden',!current);$('signupNotice').classList.toggle('hidden',canSignup);setMode('login');updateBusy(false);
  if(!current)return;
  $('accountEmail').textContent=current.email;
+ const m=d.membership||{};$('accountPlan').textContent=m.premium===true?'EDGE Member':'EDGE Free';$('accountPlanStatus').textContent=m.premium===true?'Acceso premium vigente.':m.interested?'Interés registrado; sin suscripción ni cobro.':'Sin acceso premium activo.';
  $('onboardingText').textContent=d.preferences?'Actualiza tus mercados de interés.':'Bienvenido a EDGE. Elige al menos un mercado para personalizar tu feed.';
  const selected=new Set(d.preferences?.categories||[]);$('interestGrid').replaceChildren();
  for(const [key,label] of EdgeAccount.categories){const wrap=document.createElement('label');wrap.className='interest';const input=document.createElement('input');input.type='checkbox';input.name='category';input.value=key;input.checked=selected.has(key);wrap.append(input,document.createTextNode(label));$('interestGrid').append(wrap)}
