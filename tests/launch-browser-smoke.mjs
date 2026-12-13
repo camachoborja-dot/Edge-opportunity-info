@@ -138,6 +138,21 @@ try{
  await call('Emulation.clearDeviceMetricsOverride');await call('Emulation.setTouchEmulationEnabled',{enabled:false});
  await page('/','document.querySelector("#swipeCard")?.textContent.includes("SMOKE: verified auction fixture")');
  assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.swipes.v1")).length'),1,'reload retains guest choices');
+ await evalJS('document.querySelector(".edge-context-button").click();true');
+ await until(()=>evalJS('!!document.querySelector("#contextform")'),'context preferences accessible');
+ await until(()=>evalJS('!document.querySelector("#contextform button[type=submit]").disabled'),'context account state ready');
+ await evalJS('document.querySelector("#contextCity").value="cdmx";document.querySelector("#contextMode").value="weekend";document.querySelector("#contextBudget").value="500";document.querySelector("#contextTime").checked=false;document.querySelector("#contextform").requestSubmit();true');
+ await until(()=>evalJS('document.querySelector(".edge-context-button")?.textContent.includes("Fin de semana")'),'context applied to Discover');
+ assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.context.v1")).city'),'cdmx','guest city stored');
+ assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.context.v1")).budget'),'500','guest activity budget stored');
+ assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.swipes.v1")).length'),1,'context preserves swipes');
+ await page('/?view=context','!!document.querySelector("#contextCity")');
+ await until(()=>evalJS('document.querySelector("#contextCity").value==="cdmx"'),'context restored on reload');
+ await evalJS('document.querySelector("[data-context-reset]").click();true');
+ await until(()=>evalJS('document.querySelector(".edge-context-button")?.textContent.includes("Para mí")'),'context reset');
+ assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.context.v1")).city'),'any','reset city');
+ assert.equal(await evalJS('JSON.parse(localStorage.getItem("edge.swipes.v1")).length'),1,'reset preserves swipes');
+
  await evalJS('document.querySelector("[data-view=discover]").click();true');
  assert.equal(await evalJS('!!document.querySelector(\'a[href="/auction-intelligence.html"]\')'),true,'reference link');
  assert.ok(await evalJS('document.querySelector("#app").textContent.includes("SMOKE: unreviewed raw listing")'),'unreviewed remains available in general discovery');
