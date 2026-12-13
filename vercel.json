@@ -3,5 +3,29 @@
   "framework": null,
   "buildCommand": "",
   "outputDirectory": "public",
-  "functions": { "api/feed.js": { "maxDuration": 30 } }
+  "functions": {
+    "api/feed.js": {
+      "maxDuration": 30
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(self)"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "feature/geolocation-personalization": false
+    }
+  }
 }
