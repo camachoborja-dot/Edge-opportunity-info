@@ -63,9 +63,13 @@ const contains=(s,a)=>(' '+s+' ').includes(' '+normalize(a)+' ');
 const ambiguous=new Set(['leon','la paz','guadalajara','merida','puebla','queretaro','aguascalientes','campeche','colima','chihuahua','durango','guanajuato','san luis potosi','tlaxcala','veracruz','zacatecas','df','d f']);
 function cityIds(text,{structured=false,mexico=false}={}){
  const s=normalize(text);if(!s)return [];
+ const parts=String(text??'').split(',').map(normalize);
  const isMx=mexico||/\b(mexico|cdmx|mexican[oa]?s?)\b/.test(s);
  const found=cities.filter(c=>c.aliases.some(a=>{
   const n=normalize(a);if(!contains(s,a)||contains(s,'estado de '+a)||contains(s,'state of '+a))return false;
+  // A state's name is not evidence of another city (e.g. Nuevo León, or León, Guanajuato).
+  if(n==='leon'&&!contains(s.replace(/\bnuevo leon\b/g,' '),n))return false;
+  if(n===normalize(c.state)&&parts.length>1&&parts.at(-1)===n&&cities.some(other=>other.id!==c.id&&normalize(other.state)===n&&other.aliases.some(alias=>parts.slice(0,-1).includes(normalize(alias)))))return false;
   // Source fields representing a city may use the short name, unlike a headline.
   if(!ambiguous.has(n))return true;
   if(n==='df'||n==='d f')return isMx&&structured;

@@ -26,7 +26,7 @@ async def run():
             u=urlparse(r.request.url)
             if u.netloc!=urlparse(origin).netloc:return await r.abort()
             if u.path!='/api/feed':
-                static={'/':('index.html','text/html; charset=utf-8'),'/index.html':('index.html','text/html; charset=utf-8'),'/edge-geo.js':('edge-geo.js','text/javascript'),'/edge-location.js':('edge-location.js','text/javascript'),'/edge-location.css':('edge-location.css','text/css')}
+                static={'/':('dashboard.html','text/html; charset=utf-8'),'/index.html':('dashboard.html','text/html; charset=utf-8'),'/edge-geo.js':('edge-geo.js','text/javascript'),'/edge-location.js':('edge-location.js','text/javascript'),'/edge-location.css':('edge-location.css','text/css')}
                 f=static.get(u.path)
                 if f:return await r.fulfill(body=(root/'public'/f[0]).read_bytes(),content_type=f[1])
                 return await r.fulfill(status=404,body='Not found')

@@ -32,6 +32,7 @@ jobs:
       - run: python -m pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python test/browser-smoke.py
+      - run: python test/swipe-smoke.py
   public-sources:
     name: Live public-source snapshot (no credentials)
     runs-on: ubuntu-latest
