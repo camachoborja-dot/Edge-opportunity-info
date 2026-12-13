@@ -25,15 +25,17 @@ do $$ begin
 end $$;
 select set_config('request.jwt.claims','{"sub":"eeeeeeee-0000-4000-8000-000000000081","role":"authenticated","session_id":"eeeeeeee-0000-4000-8000-000000000091","aal":"aal2","is_anonymous":false}',true);
 do $$
-declare d jsonb;r jsonb; k text:=current_setting('edge.test_record');
+declare d jsonb;r jsonb; k text:=current_setting('edge.test_record'); archive_before integer;
 begin
- d:=public.edge_admin_action('dashboard');
+ d:=public.edge_admin_action('dashboard');archive_before:=(d->'metrics'->>'archive')::int;
  if d->'metrics'->>'billingEnabled'<>'false' or (d->'metrics'->>'stored')::int<1 then raise exception 'Invalid dashboard';end if;
  begin perform public.edge_admin_action('moderate',jsonb_build_object('id',k,'hidden',true,'reason','fixture'));raise exception 'Confirmation missing';exception when invalid_parameter_value then null;end;
  r:=public.edge_admin_action('moderate',jsonb_build_object('id',k,'hidden',true,'confirm',true,'reason','rollback fixture'));
  if r->>'changed'<>'true' or exists(select 1 from public.edge_mvp_snapshot cross join lateral jsonb_array_elements(payload->'items') x where x->>'id'=k) then raise exception 'Hidden record still public';end if;
+ d:=public.edge_admin_action('dashboard');if (d->'metrics'->>'archive')::int<>archive_before-1 then raise exception 'Hidden record still in archive';end if;
  r:=public.edge_admin_action('moderate',jsonb_build_object('id',k,'hidden',false,'confirm',true,'reason','rollback fixture'));
  if not exists(select 1 from public.edge_mvp_snapshot cross join lateral jsonb_array_elements(payload->'items') x where x->>'id'=k) then raise exception 'Restore failed';end if;
+ d:=public.edge_admin_action('dashboard');if (d->'metrics'->>'archive')::int<>archive_before then raise exception 'Archive restore failed';end if;
  perform public.edge_admin_action('source_set','{"id":"worldbank","enabled":false,"confirm":true,"reason":"rollback fixture"}');
  d:=public.edge_admin_action('dashboard');
  if not exists(select 1 from jsonb_array_elements(d->'sources') x where x->>'id'='worldbank' and x->>'enabled'='false' and x->>'jobActive'='false') then raise exception 'Pause failed';end if;
