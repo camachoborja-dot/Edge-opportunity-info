@@ -1,0 +1,11 @@
+# EDGE Membership v0.7 — billing-disabled pilot
+
+Two proposed plans stored in Supabase: Free MXN 0/month and Member MXN 199/month. Billing is disabled in both. Current public MVP feed, score, basic observations, account preferences, saved items and radars remain free. No card capture, Checkout, payment provider, invoices, subscription renewal, trial activation or automatic entitlement assignment.
+
+Four new RLS tables: edge_plans, edge_memberships, edge_membership_interest and edge_member_archive. Memberships are written only by trusted backend/admin roles. Active/trialing status and a valid period are required for Member archive access, checked by database time. Free, canceled, expired and anonymous users cannot read the archive. Interest is explicit and withdrawable; it never grants access or triggers an email or charge.
+
+The private archive is refreshed when the public snapshot is published. It covers public-source records seen in the last 30 days, capped at 200 records and 100 observations per record. It does not prove current availability. The initial archive has the same 40 records as the current feed; differentiation increases with historical coverage. No economic advantage or profitability score is implied.
+
+Preview: /membership.html, plus account plan status and link from main Discover. Same-origin /api/account actions plans, membership_interest, membership_withdraw and premium_archive. No secret credentials shipped. Real subscriptions remain unimplemented; future provider integration must verify signed webhooks, event idempotency, payment status, cancellation, period expiry, currency, price, tax, commercial terms and server-side entitlement changes. Public registration, approved privacy notice, SMTP, account recovery, live browser verification, and commercial/data rights are still pending. No real payments have been authorized.
+
+SQL: supabase/edge-membership-v0.7.sql; rollback-only tests: supabase/verify-edge-membership.sql. Tests cover free, active, expired, canceled, anonymous and cross-account permissions. Simulated API and UI checks passed. No real member or payment fixture remains. Keep production unchanged until preview and live account tests pass.
