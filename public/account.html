@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b1014"><title>EDGE. — My Account</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1014;--panel:#141c22;--border:#29363d;--text:#f2f3f0;--muted:#a0aeb7;--green:#91edb1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif;color:var(--text)}main{max-width:780px;margin:auto;padding:24px 18px 60px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:40px}.brand{font-weight:950;letter-spacing:-2px;font-size:35px;color:var(--text);text-decoration:none}.brand b,.kicker{color:var(--green)}.kicker{font-size:11px;letter-spacing:2px;font-weight:800;text-transform:uppercase}h1{font-size:clamp(38px,7vw,60px);line-height:1.03;letter-spacing:-2px;margin:14px 0}h2{font-size:22px;margin:0 0 12px}p{margin:8px 0;color:var(--muted)}a{color:var(--green)}.panel{padding:24px;border:1px solid var(--border);background:var(--panel);border-radius:16px;margin:20px 0}.authform{display:grid;gap:14px;max-width:460px}.field{display:grid;gap:6px}input,button{font:inherit}input[type=email],input[type=password]{width:100%;border:1px solid var(--border);background:#10171c;color:var(--text);border-radius:9px;padding:12px}button,.button{cursor:pointer;background:#1a242a;color:var(--text);border:1px solid var(--border);border-radius:9px;padding:10px 15px;text-decoration:none;display:inline-block}button:disabled{opacity:.45;cursor:default}.primary{background:var(--green);color:#10251a;font-weight:750;border-color:var(--green)}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.notice{padding:12px;border:1px solid var(--border);background:#192329;border-radius:8px;font-size:13px;margin:12px 0}.small{font-size:12px}.interests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.interest{display:flex;align-items:center;gap:7px;padding:12px;border:1px solid var(--border);background:#10171c;border-radius:9px;cursor:pointer;min-height:48px}.interest:has(input:checked){border-color:var(--green);background:#223a2c;color:var(--green)}input[type=checkbox]{accent-color:var(--green);width:18px;height:18px;flex:none}#message{min-height:24px;color:var(--green);overflow-wrap:anywhere}.counts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{padding:15px;border:1px solid var(--border);border-radius:10px}.metric b{font-size:26px;display:block}.hidden{display:none!important}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:3px}@media(max-width:560px){.interests{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:17px}header{margin-bottom:26px}}
+</style></head><body><main>
+<header><a class="brand" href="/">EDGE<b>.</b></a><a href="/">Volver a descubrir ↗</a></header>
+<div class="kicker">Private Intelligence · Account 0.6</div><h1>Make EDGE yours.</h1><p>Tu inteligencia, tus mercados, tus oportunidades.</p>
+<p id="message" role="status" aria-live="polite">Comprobando sesión…</p>
+<section class="panel hidden" id="guest">
+ <h2>Acceso a tu cuenta</h2><div class="tabs"><button id="loginTab" type="button">Iniciar sesión</button><button id="signupTab" type="button" disabled>Crear cuenta</button></div>
+ <p class="notice" id="signupNotice">Registro público pendiente de activar. El acceso existente se mantiene disponible para las pruebas.</p>
+ <form class="authform" id="authForm">
+ <label class="field">Correo electrónico<input id="email" type="email" autocomplete="email" maxlength="254" required></label>
+ <label class="field">Contraseña<input id="password" type="password" autocomplete="current-password" required maxlength="72"></label>
+ <div id="privacyRow" class="hidden"><label style="display:flex;gap:8px;align-items:flex-start"><input id="accept" type="checkbox"><span>He leído y acepto el <a href="/privacy.html" target="_blank" rel="noopener noreferrer">aviso de privacidad del programa piloto</a>.</span></label></div>
+ <button class="primary" id="authSubmit" type="submit">Iniciar sesión</button>
+ </form><p class="small">Las cuentas nuevas deberán confirmar su correo. No se solicita tarjeta ni se activa una suscripción.</p>
+</section>
+<section class="panel hidden" id="member">
+ <div class="kicker">Your profile</div><h2 id="accountEmail"></h2>
+ <p id="onboardingText">Selecciona los mercados que te interesan.</p>
+ <form id="preferencesForm"><div class="interests" id="interestGrid"></div><button class="primary" type="submit" id="savePrefs">Guardar intereses</button></form>
+ <div class="notice">Tus preferencias, radares y favoritos de cuenta se guardan de forma privada en Supabase. Los datos de invitado se mantienen separados en este navegador.</div>
+ <div class="counts"><div class="metric"><b id="radarCount">0</b>Radares</div><div class="metric"><b id="savedCount">0</b>Guardadas</div></div>
+ <div class="actions"><a class="button primary" href="/?view=discover">Descubrir para mí</a><a class="button" href="/?view=radar">Mis radares</a><a class="button" href="/?view=saved">Mis guardadas</a><button id="logout" type="button">Cerrar sesión</button></div>
+</section>
+<p class="small">MVP de prueba. Las funciones de pago y alertas de miembros no están activadas.</p>
+</main><script src="/edge-account.js"></script><script>
+'use strict';
+const $=id=>document.getElementById(id);
+let mode='login',busy=false,canSignup=false,current=null;
+const setMessage=s=>{$('message').textContent=s};
+function updateBusy(v){busy=v;$('authSubmit').disabled=v;$('savePrefs').disabled=v;$('logout').disabled=v;$('loginTab').disabled=v;$('signupTab').disabled=v||!canSignup}
+function setMode(m){mode=m==='signup'&&canSignup?'signup':'login';$('authSubmit').textContent=mode==='signup'?'Crear cuenta':'Iniciar sesión';$('password').autocomplete=mode==='signup'?'new-password':'current-password';$('password').minLength=mode==='signup'?12:1;$('privacyRow').classList.toggle('hidden',mode!=='signup');$('accept').required=mode==='signup';$('loginTab').setAttribute('aria-pressed',String(mode==='login'));$('signupTab').setAttribute('aria-pressed',String(mode==='signup'))}
+function display(d){
+ current=d.user||null;if(typeof d.signupEnabled==='boolean')canSignup=d.signupEnabled;
+ $('guest').classList.toggle('hidden',!!current);$('member').classList.toggle('hidden',!current);$('signupNotice').classList.toggle('hidden',canSignup);setMode('login');updateBusy(false);
+ if(!current)return;
+ $('accountEmail').textContent=current.email;
+ $('onboardingText').textContent=d.preferences?'Actualiza tus mercados de interés.':'Bienvenido a EDGE. Elige al menos un mercado para personalizar tu feed.';
+ const selected=new Set(d.preferences?.categories||[]);$('interestGrid').replaceChildren();
+ for(const [key,label] of EdgeAccount.categories){const wrap=document.createElement('label');wrap.className='interest';const input=document.createElement('input');input.type='checkbox';input.name='category';input.value=key;input.checked=selected.has(key);wrap.append(input,document.createTextNode(label));$('interestGrid').append(wrap)}
+ $('radarCount').textContent=String(d.radars?.length||0);$('savedCount').textContent=String(d.savedIds?.length||0);
+}
+async function load(){try{const d=await EdgeAccount.call('state');display(d);setMessage(current?'Sesión activa.':'Inicia sesión para sincronizar tu inteligencia.')}catch(e){setMessage(e.message);$('guest').classList.remove('hidden');updateBusy(false)}}
+$('loginTab').onclick=()=>setMode('login');$('signupTab').onclick=()=>setMode('signup');
+$('authForm').onsubmit=async e=>{e.preventDefault();if(busy)return;const password=$('password').value,email=$('email').value;updateBusy(true);setMessage('Procesando…');try{const d=await EdgeAccount.call(mode,{email,password,accept:$('accept').checked});if(mode==='signup'){setMessage(d.message||'Comprueba tu correo.');setMode('login')}else{display(d);setMessage('Sesión iniciada correctamente.')}}catch(e){setMessage(e.message)}finally{$('password').value='';updateBusy(false)}};
+$('preferencesForm').onsubmit=async e=>{e.preventDefault();if(busy)return;const categories=[...$('interestGrid').querySelectorAll('input:checked')].map(x=>x.value);if(!categories.length){setMessage('Selecciona al menos un mercado.');return}updateBusy(true);try{display(await EdgeAccount.call('preferences',{categories}));setMessage('Preferencias guardadas en tu cuenta.')}catch(e){setMessage(e.message)}finally{updateBusy(false)}};
+$('logout').onclick=async()=>{if(busy)return;updateBusy(true);try{await EdgeAccount.call('logout');display({user:null,signupEnabled:canSignup});setMessage('Sesión cerrada.')}catch(e){display({user:null,signupEnabled:canSignup});setMessage(e.message)}finally{updateBusy(false)}};
+// Confirmation codes are not redeemed in the browser. After verification, sign in normally.
+if(location.hash||location.search)history.replaceState(null,'','/account.html');
+load();
+</script></body></html>
