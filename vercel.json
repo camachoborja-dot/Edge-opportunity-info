@@ -3,5 +3,12 @@
   "framework": null,
   "buildCommand": "",
   "outputDirectory": "public",
-  "functions": { "api/feed.js": { "maxDuration": 30 } }
+  "functions": {
+    "api/feed.js": {
+      "maxDuration": 30
+    },
+    "api/ingest.js": {
+      "maxDuration": 30
+    }
+  }
 }
