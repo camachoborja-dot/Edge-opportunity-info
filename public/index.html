@@ -212,6 +212,7 @@ async function swipeChange(action,body,last=null){
    persist('edge.swipes.v1',state.swipes);
   }
   state.swipeLast=last;
+  state.swipeCurrent=action==='swipe_remove'?body.id:null;
   accountNotice(action==='swipe_set'?(body.decision==='like'?'Añadido a Me interesa.':'Tarjeta descartada.'):'Preferencias actualizadas.');
  }catch(e){
   state.swipeCurrent=body.id||null;
