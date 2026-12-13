@@ -21,7 +21,9 @@ const anticipationItem={...live,id:'life-smoke-anticipation',title:'SMOKE: upcom
 const pastAnticipationItem={...anticipationItem,id:'life-smoke-past-anticipation',title:'SMOKE: past event fixture',editorial:{...anticipationItem.editorial,headline:'SMOKE: past event fixture',anticipationFeatures:{...anticipationItem.editorial.anticipationFeatures,announcedOn:new Date(now-10*86400000).toISOString().slice(0,10),milestoneOn:past}}};
 const geoFixture=(id,city,country)=>({...live,id:'life-smoke-geo-'+id,title:'SMOKE: '+id+' local fixture',category:'Access',signal:'EVENT',deadlineDate:null,value:'Fixture only',editorial:{...review('SMOKE: '+id+' local fixture','Consultar fuente'),interestFeatures:{desk:'food',type:'recommendation',topics:['restaurants'],scope:'local'},contextFeatures:{cities:[city],country}}});
 const geoItems=[geoFixture('cdmx','cdmx','MX'),geoFixture('monterrey','monterrey','MX'),geoFixture('madrid','madrid','ES')];
-let referenceDown=false,editorialDown=false,connectionFixture=false,anticipationFixture=false,geographyFixture=false;
+const nearFixture=(id,lat,lon)=>{const x=geoFixture(id,'cdmx','MX');x.editorial.contextFeatures.publicVenue={kind:'public_venue',name:'Fixture public venue '+id,city:'cdmx',country:'MX',lat,lon,precisionKm:.2,sourceUrl:'https://example.invalid/venue',coordinateSourceUrl:'https://example.invalid/coordinates'};return x};
+const nearbyItems=[nearFixture('near',19.43,-99.13),nearFixture('far',19.56,-99.13),geoFixture('unknown','cdmx','MX')];
+let referenceDown=false,editorialDown=false,connectionFixture=false,anticipationFixture=false,geographyFixture=false,nearbyFixture=false;
 let editorialAdminFixture=false;
 const adminCandidate={id:'eeeeeeee-0000-4000-8000-000000000888',revision:1,state:'pending',sourceCheckedAt:iso,updatedAt:iso,item:{category:'Access',title:'SMOKE: private editorial candidate',source:'Fixture publisher',url:'https://example.invalid/editorial',description:'Fixture only'},brief:{headline:'SMOKE: private editorial candidate',summary:'Fixture candidate summary',interestFeatures:{desk:'culture',type:'experience',topics:['jazz'],scope:'local'}},evidence:'Fixture: private evidence',reason:'Fixture only'};
 const editorialDashboard=()=>({generatedAt:iso,metrics:{},categories:[],sources:[],runs:[],opportunities:[],users:[],audit:[],limits:{audit:30},editorial:{limit:100,counts:{pending:adminCandidate.state==='pending'?1:0,approved:adminCandidate.state==='approved'?1:0,rejected:0,withdrawn:adminCandidate.state==='withdrawn'?1:0,liveReviews:2,needsRecheck:0},candidates:[adminCandidate]}});
@@ -30,7 +32,7 @@ const json=(res,status,obj)=>{res.writeHead(status,{'Content-Type':'application/
 const server=createServer(async(req,res)=>{
  try{
   const u=new URL(req.url,'http://127.0.0.1');
-  if(u.pathname==='/api/feed')return json(res,200,{storage:'supabase',items:[live,business,expired,raw,staleReview,...(connectionFixture?[connectionItem]:[]),...(anticipationFixture?[anticipationItem,pastAnticipationItem]:[]),...(geographyFixture?geoItems:[])],editorialStatus:editorialDown?'unavailable':'ok',statuses:[],fetchedAt:iso,stale:false});
+  if(u.pathname==='/api/feed')return json(res,200,{storage:'supabase',items:[live,business,expired,raw,staleReview,...(connectionFixture?[connectionItem]:[]),...(anticipationFixture?[anticipationItem,pastAnticipationItem]:[]),...(geographyFixture?geoItems:[]),...(nearbyFixture?nearbyItems:[])],editorialStatus:editorialDown?'unavailable':'ok',statuses:[],fetchedAt:iso,stale:false});
   if(u.pathname==='/api/auction-reference')return json(res,referenceDown?503:200,referenceDown?{error:'Fixture outage'}:reference);
   if(u.pathname==='/api/account'){
    let raw='';for await(const chunk of req)raw+=chunk;
@@ -249,6 +251,27 @@ try{
  await evalJS('document.querySelector("#locationApply").click();true');
  await until(()=>evalJS('!document.querySelector("#locationConsent").open && JSON.parse(localStorage.getItem("edge.context.v1")).city==="cdmx"'),'confirmed city applied');
  assert.deepEqual(await evalJS('Object.keys(JSON.parse(localStorage.getItem("edge.context.v1"))).sort()'),['budget','city','geoScope','mode','useTime'],'store only context, no coordinates');
+ // Explicit Nearby consent keeps only coarse location in transient memory.
+ nearbyFixture=true;
+ await page('/?view=context','!!document.querySelector("#contextform [data-nearby-open]")');
+ await until(()=>evalJS('!document.querySelector("#contextform [data-nearby-open]").disabled'),'nearby controls ready');
+ await evalJS('document.querySelector("#contextform [data-nearby-open]").click();true');
+ await until(()=>evalJS('document.querySelector("#locationConsent").open && document.querySelector("#locationDescription").textContent.includes("30 minutos")'),'nearby purpose disclosed');
+ await evalJS('document.querySelector("#locationAllow").click();true');
+ await until(()=>evalJS('!document.querySelector("#locationApply").hidden && document.querySelector("#locationApply").textContent.includes("Explorar cerca de mí")'),'nearby consent available');
+ await evalJS('document.querySelector("#locationApply").click();true');
+ await until(()=>evalJS('!!document.querySelector("#nearbyRadius") && document.querySelector("#swipeCard")?.textContent.includes("SMOKE: near local fixture")'),'default 10km excludes distant venues');
+ await evalJS('document.querySelector("#nearbyRadius").value="5";document.querySelector("#nearbyRadius").dispatchEvent(new Event("change",{bubbles:true}));true');
+ assert.equal(await evalJS('document.querySelector("#nearbyRadius").value'),'5','radius selected');
+ assert.equal(await evalJS('document.querySelector(".edge-context")?.textContent.includes("km en línea recta")'),true,'distance explained');
+ assert.deepEqual(await evalJS('Object.keys(JSON.parse(localStorage.getItem("edge.context.v1"))).sort()'),['budget','city','geoScope','mode','useTime'],'nearby coordinates not persisted');
+ await evalJS('document.querySelector("[data-swipe=like]").click();true');
+ await until(()=>evalJS('document.querySelector("#app").textContent.includes("Sin nuevos descubrimientos en este radio.")'),'no invented or unlocated fallback');
+ await evalJS('document.querySelector("#nearbyRadius").value="25";document.querySelector("#nearbyRadius").dispatchEvent(new Event("change",{bubbles:true}));true');
+ await until(()=>evalJS('document.querySelector("#swipeCard")?.textContent.includes("SMOKE: far local fixture")'),'expand radius reveals farther public venue');
+ await page('/','!!document.querySelector(".edge-context-button") && !document.querySelector("#nearbyRadius")');
+ assert.equal(await evalJS('nearbySession===null'),true,'reload discards nearby session');
+ nearbyFixture=false;
  await call('Browser.resetPermissions');
  // User-relative location: verified city match, no unrelated venue in local scope.
  geographyFixture=true;
