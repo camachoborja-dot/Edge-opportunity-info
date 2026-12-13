@@ -65,7 +65,7 @@ module.exports=async(req,res)=>{
  if(!String(req.headers['content-type']||'').toLowerCase().startsWith('application/json'))return res.status(415).json({error:'Formato no admitido.'});
  let b=req.body;
  if(typeof b==='string'){try{b=JSON.parse(b)}catch{return res.status(400).json({error:'Solicitud no válida.'});}}
- if(!b||typeof b!=='object'||Array.isArray(b)||JSON.stringify(b).length>12000)return res.status(400).json({error:'Solicitud no válida.'});
+ if(!b||typeof b!=='object'||Array.isArray(b)||Buffer.byteLength(JSON.stringify(b),'utf8')>(b.action==='admin_change'&&b.operation==='editorial_stage'?52000:12000))return res.status(400).json({error:'Solicitud no válida.'});
  try{
   const action=b.action;
   if(action==='plans'){
@@ -140,7 +140,7 @@ module.exports=async(req,res)=>{
    }
    if(access.mfaVerified!==true)throw new HttpError(403,'Verifica tu autenticador antes de administrar EDGE.');
    if(action==='admin_dashboard')return res.status(200).json({dashboard:await adminRpc('dashboard')});
-   if(!['moderate','source_set','pilot_access','pilot_revoke'].includes(b.operation)||!b.payload||typeof b.payload!=='object'||b.payload.confirm!==true)throw new HttpError(400,'Acción administrativa no válida o sin confirmación.');
+   if(!['moderate','source_set','pilot_access','pilot_revoke','editorial_stage','editorial_approve','editorial_reject','editorial_withdraw'].includes(b.operation)||!b.payload||typeof b.payload!=='object'||b.payload.confirm!==true)throw new HttpError(400,'Acción administrativa no válida o sin confirmación.');
    const result=await adminRpc(b.operation,b.payload);
    return res.status(200).json({result,dashboard:await adminRpc('dashboard')});
   }
