@@ -44,12 +44,13 @@ async function session(req,res){
 }
 const query=(table,params)=>'/rest/v1/'+table+'?'+new URLSearchParams(params).toString();
 const own=(user,fields)=>({user_id:'eq.'+user.id,select:fields});
+async function membership(s){return request('/rest/v1/rpc/edge_membership_status',{method:'POST',token:s.token,body:{}})}
 async function data(s){
- const [prefs,radars,saved]=await Promise.all([
+ const [prefs,radars,saved,member]=await Promise.all([
  request(query('edge_preferences',own(s.user,'categories,locale,timezone')),{token:s.token}),
  request(query('edge_radars',{...own(s.user,'id,category,query,enabled'),order:'created_at.asc',limit:'100'}),{token:s.token}),
- request(query('edge_saved',{...own(s.user,'opportunity_id'),order:'created_at.desc',limit:'200'}),{token:s.token})]);
- return {user:s.user,preferences:prefs[0]||null,radars:radars.map(r=>({...r,category:r.category||'Todas'})),savedIds:saved.map(x=>x.opportunity_id)};
+ request(query('edge_saved',{...own(s.user,'opportunity_id'),order:'created_at.desc',limit:'200'}),{token:s.token}),membership(s)]);
+ return {user:s.user,preferences:prefs[0]||null,radars:radars.map(r=>({...r,category:r.category||'Todas'})),savedIds:saved.map(x=>x.opportunity_id),membership:member};
 }
 const signupEnabled=()=>process.env.EDGE_SIGNUP_ENABLED==='true';
 const checkCredentials=b=>{
@@ -95,7 +96,18 @@ module.exports=async(req,res)=>{
   if(action==='state')return res.status(200).json(s?{...await data(s),signupEnabled:signupEnabled()}:{user:null,signupEnabled:signupEnabled()});
   if(!s)throw new HttpError(401,'Inicia sesión.');
   const t=s.token,u=s.user;
-  if(action==='preferences'){
+  if(action==='premium_archive'){
+   const access=await membership(s);
+   if(access?.premium!==true)throw new HttpError(403,'El archivo ampliado requiere una membresía vigente.');
+   const rows=await request(query('edge_member_archive',{select:'payload',limit:'1'}),{token:t});
+   if(!Array.isArray(rows)||!rows[0]?.payload)throw new HttpError(403,'No hay acceso al archivo premium.');
+   return res.status(200).json({archive:rows[0].payload});
+  }
+  if(action==='membership_interest'){
+   await request(query('edge_membership_interest',{on_conflict:'user_id'}),{method:'POST',token:t,prefer:'resolution=ignore-duplicates,return=minimal',body:{user_id:u.id}});
+  }else if(action==='membership_withdraw'){
+   await request(query('edge_membership_interest',{user_id:'eq.'+u.id}),{method:'DELETE',token:t,prefer:'return=minimal'});
+  }else if(action==='preferences'){
    if(!Array.isArray(b.categories)||b.categories.length>14||!b.categories.every(x=>CATS.includes(x)))throw new HttpError(400,'Selecciona mercados válidos.');
    const categories=[...new Set(b.categories)];
    if(!categories.length)throw new HttpError(400,'Selecciona al menos un mercado.');
