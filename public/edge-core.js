@@ -107,12 +107,14 @@ function learningProfile(input,rows=[],now=Date.now()){
  return {...p,favoriteTopics};
 }
 // EDGE Context 2.4 — optional explicit settings and source-grounded content metadata.
-const CONTEXT_CITIES={any:['Sin ciudad preferida',null],cdmx:['Ciudad de México','America/Mexico_City'],puebla:['Puebla','America/Mexico_City'],guadalajara:['Guadalajara','America/Mexico_City'],monterrey:['Monterrey','America/Monterrey'],merida:['Mérida','America/Merida'],queretaro:['Querétaro','America/Mexico_City'],tijuana:['Tijuana','America/Tijuana'],madrid:['Madrid','Europe/Madrid'],barcelona:['Barcelona','Europe/Madrid'],'san-francisco':['San Francisco','America/Los_Angeles']};
+const CONTEXT_CITIES={any:['Sin ciudad preferida',null],cdmx:['Ciudad de México','America/Mexico_City'],puebla:['Puebla','America/Mexico_City'],guadalajara:['Guadalajara','America/Mexico_City'],monterrey:['Monterrey','America/Monterrey'],merida:['Mérida','America/Merida'],queretaro:['Querétaro','America/Mexico_City'],tijuana:['Tijuana','America/Tijuana'],cancun:['Cancún','America/Cancun'],leon:['León','America/Mexico_City'],morelia:['Morelia','America/Mexico_City'],madrid:['Madrid','Europe/Madrid'],barcelona:['Barcelona','Europe/Madrid'],'san-francisco':['San Francisco','America/Los_Angeles']};
+const GEO_COUNTRIES={cdmx:'MX',puebla:'MX',guadalajara:'MX',monterrey:'MX',merida:'MX',queretaro:'MX',tijuana:'MX',cancun:'MX',leon:'MX',morelia:'MX',madrid:'ES',barcelona:'ES','san-francisco':'US'};
+const GEO_SCOPES={auto:'Mi ubicación e intereses',city:'Mi ciudad',country:'Mi país',digital:'Digital',world:'Internacional',all:'Sin filtro geográfico'};
 const CONTEXT_MODES={auto:'Para mí',today:'Planes de hoy',weekend:'Fin de semana',learn:'Aprender algo',opportunities:'Oportunidades',surprise:'Sorpréndeme'};
 const CONTEXT_BUDGETS={any:'Sin preferencia',free:'Gratis',500:'Hasta $500 MXN',1500:'Hasta $1,500 MXN',5000:'Hasta $5,000 MXN'};
 function contextSettings(v={}){
  if(!v||typeof v!=='object')v={};
- return {city:Object.hasOwn(CONTEXT_CITIES,v.city)?v.city:'any',mode:Object.hasOwn(CONTEXT_MODES,v.mode)?v.mode:'auto',budget:Object.hasOwn(CONTEXT_BUDGETS,v.budget)?v.budget:'any',useTime:v.useTime!==false};
+ return {city:Object.hasOwn(CONTEXT_CITIES,v.city)?v.city:'any',mode:Object.hasOwn(CONTEXT_MODES,v.mode)?v.mode:'auto',budget:Object.hasOwn(CONTEXT_BUDGETS,v.budget)?v.budget:'any',geoScope:Object.hasOwn(GEO_SCOPES,v.geoScope)?v.geoScope:'auto',useTime:v.useTime!==false};
 }
 const validDay=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
 const shiftDay=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
@@ -130,7 +132,40 @@ function contextFeatures(x){
  const cities=[...new Set((Array.isArray(v.cities)?v.cities:[]).filter(t=>typeof t==='string'&&t!=='any'&&Object.hasOwn(CONTEXT_CITIES,t)))].slice(0,6);
  const startsOn=validDay(v.startsOn)?v.startsOn:null,endsOn=validDay(v.endsOn)&&startsOn&&v.endsOn>=startsOn?v.endsOn:null;
  const c=v.cost,cost=c&&c.status==='published'&&c.currency==='MXN'&&['entry','course','activity','meal'].includes(c.basis)&&typeof c.amount==='number'&&Number.isFinite(c.amount)&&c.amount>=0&&c.amount<=10000000?{amount:c.amount,basis:c.basis}:null;
- return {cities,startsOn,endsOn,cost};
+ const country=typeof v.country==='string'&&/^[A-Z]{2}$/.test(v.country)?v.country:null;
+ const accessCountries=[...new Set((Array.isArray(v.accessCountries)?v.accessCountries:[]).filter(k=>typeof k==='string'&&/^[A-Z]{2}$/.test(k)))].slice(0,20);
+ return {cities,country,accessCountries,startsOn,endsOn,cost};
+}
+// Geography is based on verified editorial metadata and a user-chosen city, never GPS or inferred nationality.
+function geographicRelation(x,c){
+ const cfg=contextSettings(c),selected=cfg.city,home=GEO_COUNTRIES[selected]||null,v=contextFeatures(x),f=itemFeatures(x);
+ const cities=v?.cities||[],countries=[...new Set(cities.map(city=>GEO_COUNTRIES[city]).filter(Boolean))];
+ const country=v?.country||(countries.length===1?countries[0]:null);
+ // Conflicting country/city metadata cannot establish local relevance.
+ if(v?.country&&countries.some(k=>k!==v.country))return {kind:'unknown',label:'Ubicación por verificar',country:null,tier:3};
+ if(home&&v?.accessCountries.length&&!v.accessCountries.includes(home))return {kind:'restricted',label:'Acceso anunciado en otro país',country,tier:5};
+ if(f?.scope==='digital')return {kind:'digital',label:'Digital · condiciones por confirmar',country,tier:1};
+ if(home&&cities.includes(selected))return {kind:'local',label:CONTEXT_CITIES[selected][0],country:home,tier:0};
+ if(home&&country===home){
+  if(cities.length)return {kind:'other-city',label:cities.map(k=>CONTEXT_CITIES[k][0]).join(' / '),country,tier:3};
+  if(f?.scope==='national')return {kind:'national',label:'En tu país',country,tier:1};
+  return {kind:'unknown',label:'Ciudad por verificar',country,tier:2};
+ }
+ if(home&&country&&country!==home)return {kind:'world',label:'Internacional · '+country,country,tier:4};
+ if(f?.scope==='global')return {kind:'world',label:'Internacional',country,tier:4};
+ if(cities.length)return {kind:'other-city',label:cities.map(k=>CONTEXT_CITIES[k][0]).join(' / '),country,tier:3};
+ return {kind:'unknown',label:'Ubicación por verificar',country,tier:2};
+}
+function geographicAllowed(g,c){
+ const cfg=contextSettings(c),home=GEO_COUNTRIES[cfg.city];
+ switch(cfg.geoScope){
+  case 'city':return !!home&&g.kind==='local';
+  case 'country':return !!home&&g.country===home&&['local','national','other-city'].includes(g.kind);
+  case 'digital':return g.kind==='digital';
+  case 'world':return g.kind==='world';
+  case 'all':return true;
+  default:return g.kind!=='restricted';
+ }
 }
 const planDesks=new Set(['food','culture','sports','nature','family','community','hobbies','travel','wellbeing']);
 const learnDesks=new Set(['learning','technology','hobbies']);
@@ -263,14 +298,15 @@ function learningRank(rows,input,{interests=[],cat='Todas',q='',currentId=null,n
   const direct=positive.length>0||desk>0||category>0||explicit;
   const related=!direct&&(dim>0||type>0);
   const bucket=direct?'direct':related?'related':'explore';
-  const fit=cfg?contextFit(x,cfg,clock):{score:0,reasons:[]};
+  const fit=cfg?contextFit(x,cfg,clock):{score:0,reasons:[]},geo=geographicRelation(x,cfg||{});
   const connection=connectionEvidence(x,p,witnesses,now),connectionBoost=connection&&slot!=='explore'?Math.min(.20,.08+connection.strength*.25):0;
   const anticipation=anticipationInfo(x,now),timingBoost=anticipation&&slot!=='explore'?anticipation.priority*(earlyOnly?1:.45):0;
-  return {item:x,bucket,slot,connection,anticipation,score:score-repeat+fit.score+connectionBoost+timingBoost,contextFit:fit,topic:positive[0]?.id||null,desk:f?.desk||null,deskAffinity:desk,type:f?.type||null,typeAffinity:type,categoryAffinity:category,explicit,exposure:f?exposure:catExposure,repeat,order:order.get(x.id)};
+  return {item:x,bucket,slot,connection,anticipation,geo,score:score-repeat+fit.score+connectionBoost+timingBoost,contextFit:fit,topic:positive[0]?.id||null,desk:f?.desk||null,deskAffinity:desk,type:f?.type||null,typeAffinity:type,categoryAffinity:category,explicit,exposure:f?exposure:catExposure,repeat,order:order.get(x.id)};
  });
  const primary=e=>slot==='cold'||slot==='connection'||slot==='anticipation'?0:slot==='related'&&e.connection?0:e.bucket===slot?0:slot==='direct'?(e.bucket==='related'?1:2):slot==='related'?(e.bucket==='direct'?1:2):(e.bucket==='related'?1:2);
- const ranked=entries.filter(e=>(!connectionsOnly||e.connection)&&(!earlyOnly||e.anticipation));
- ranked.sort((a,b)=>primary(a)-primary(b)||(slot==='explore'?(a.exposure-b.exposure||b.contextFit.score-a.contextFit.score||a.repeat-b.repeat):b.score-a.score)||a.order-b.order);
+ const ranked=entries.filter(e=>(!cfg||geographicAllowed(e.geo,cfg))&&(!connectionsOnly||e.connection)&&(!earlyOnly||e.anticipation));
+ const prioritizeGeo=cfg&&cfg.city!=='any'&&['auto','country'].includes(cfg.geoScope);
+ ranked.sort((a,b)=>(prioritizeGeo?a.geo.tier-b.geo.tier:0)||primary(a)-primary(b)||(slot==='explore'?(a.exposure-b.exposure||b.contextFit.score-a.contextFit.score||a.repeat-b.repeat):b.score-a.score)||a.order-b.order);
  const i=currentId?ranked.findIndex(x=>x.item.id===currentId):-1;
  if(i>0)ranked.unshift(ranked.splice(i,1)[0]);
  return ranked;
@@ -279,6 +315,7 @@ function swipeQueue(rows,input,opts={}){return learningRank(rows,input,opts).map
 function interestReason(x,rows,input,opts={}){
  const e=learningRank(rows,input,{...opts,currentId:x.id}).find(r=>r.item.id===x.id);
  if(!e)return 'Una posibilidad para descubrir';
+ if(opts.context&&contextSettings(opts.context).geoScope==='city'&&e.geo.kind==='local')return 'En tu ciudad · '+e.geo.label;
  if(opts.earlyOnly&&e.anticipation)return e.anticipation.label+(e.contextFit.reasons[0]?' · '+e.contextFit.reasons[0]:'');
  if(e.connection)return 'Conecta tus gustos: '+e.connection.labels.join(' + ');
  if(opts.cat&&opts.cat!=='Todas')return 'Explorando tu selección';
@@ -292,6 +329,6 @@ function interestReason(x,rows,input,opts={}){
  if(e.categoryAffinity>0)return 'Relacionado con tus elecciones anteriores';
  return 'Explora algo diferente';
 }
-return {normalize,matches,kind,unique,ingest,select,radarMatches,describe,scoreOf,swipeDecisions,swipeProfile,swipeQueue,lifeDimension,interestFeatures,itemFeatures,learningProfile,learningRank,interestReason,contextSettings,contextClock,contextFeatures,contextFit,contextCities:CONTEXT_CITIES,contextModes:CONTEXT_MODES,contextBudgets:CONTEXT_BUDGETS,serendipityMatch,topicFamilies:TOPIC_FAMILIES,anticipationInfo};
+return {normalize,matches,kind,unique,ingest,select,radarMatches,describe,scoreOf,swipeDecisions,swipeProfile,swipeQueue,lifeDimension,interestFeatures,itemFeatures,learningProfile,learningRank,interestReason,contextSettings,contextClock,contextFeatures,contextFit,contextCities:CONTEXT_CITIES,contextModes:CONTEXT_MODES,contextBudgets:CONTEXT_BUDGETS,serendipityMatch,topicFamilies:TOPIC_FAMILIES,anticipationInfo,geographicRelation,geographicAllowed,geoScopes:GEO_SCOPES,geoCountries:GEO_COUNTRIES};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=EdgeCore;
