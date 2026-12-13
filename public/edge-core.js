@@ -172,7 +172,7 @@ const learnDesks=new Set(['learning','technology','hobbies']);
 const opportunityDesks=new Set(['career','business','money','assets','mobility','shopping','collecting']);
 function contextFit(x,c,clock){
  const cfg=contextSettings(c),f=itemFeatures(x),v=contextFeatures(x),desk=f?.desk, reasons=[];let score=0;
- const local=cfg.city!=='any'&&v?.cities.includes(cfg.city);
+ const local=geographicRelation(x,cfg).kind==='local';
  if(local){score+=.34;reasons.push('En '+CONTEXT_CITIES[cfg.city][0])}
  else if(cfg.city!=='any'&&v?.cities.length&&f?.scope==='local')score-=.22;
  const overlap=(from,to)=>!!(v?.startsOn&&v.endsOn&&v.startsOn<=to&&v.endsOn>=from);
