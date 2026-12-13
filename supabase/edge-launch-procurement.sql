@@ -48,7 +48,11 @@ begin
        or coalesce(length(v->>'title'),0) not between 1 and 500
        or coalesce(length(v->>'signal'),0) not between 1 and 80
        or not exists(select 1 from public.edge_categories where id=v->>'category') then continue; end if;
-    if src='wbprocurement' and (coalesce(v->>'deadlineDate','') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}
+    if src='wbprocurement' then
+      if coalesce(v->>'deadlineDate','') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then continue;end if;
+      if (v->>'deadlineDate')::date <= (t at time zone 'UTC')::date then continue;end if;
+    end if;
+    new_value:=left(coalesce(v->>'value',''),1000);
     select value_text into old_value from public.edge_opportunities where id=v->>'id';
     old_found:=found;
     insert into public.edge_opportunities(id,source_id,category,signal,title,value_text,description,source_label,source_date,source_url,image_url,image_attribution,risk,first_seen_at,last_seen_at,last_run_id)
@@ -64,35 +68,6 @@ begin
     if src='wbprocurement' then
       update public.edge_opportunities set deadline_date=(v->>'deadlineDate')::date,procurement_current=true where id=v->>'id';
     end if;
-    if not old_found or old_value is distinct from new_value then
-      insert into public.edge_observations(opportunity_id,run_id,observed_at,value_text) values(v->>'id',rid,t,new_value);
-    end if;
-    n:=n+1;
-  end loop;
-  update public.edge_ingestion_runs set items_count=n where id=rid;
-  for s in select x from jsonb_array_elements(p_feed->'statuses') as q(x) loop
-    update public.edge_sources e set last_attempt_at=t,
-      last_success_at=case when s->>'ok'='true' then t else e.last_success_at end,
-      last_status=left(coalesce(s->>'status','sin estado'),200),
-      last_count=(select count(*) from public.edge_opportunities o where o.last_run_id=rid and o.source_id=e.id)
-    where e.label=s->>'name';
-  end loop;
-  return jsonb_build_object('runId',rid,'items',n,'duplicate',false);
-end $function$
- or (v->>'deadlineDate')::date <= (t at time zone 'UTC')::date) then continue;end if;
-    new_value:=left(coalesce(v->>'value',''),1000);
-    select value_text into old_value from public.edge_opportunities where id=v->>'id';
-    old_found:=found;
-    insert into public.edge_opportunities(id,source_id,category,signal,title,value_text,description,source_label,source_date,source_url,image_url,image_attribution,risk,first_seen_at,last_seen_at,last_run_id)
-    values(v->>'id',src,v->>'category',v->>'signal',v->>'title',new_value,
-      left(coalesce(v->>'description',''),4000),left(coalesce(v->>'source',src),300),
-      left(v->>'date',100),case when v->>'url' ~ '^https?://' then left(v->>'url',3000) end,
-      case when v->>'image' ~ '^https?://' then left(v->>'image',3000) end,
-      left(v->>'imageAttribution',300),left(coalesce(v->>'risk',''),2000),t,t,rid)
-    on conflict(id) do update set category=excluded.category,signal=excluded.signal,title=excluded.title,
-      value_text=excluded.value_text,description=excluded.description,source_label=excluded.source_label,
-      source_date=excluded.source_date,source_url=excluded.source_url,image_url=excluded.image_url,
-      image_attribution=excluded.image_attribution,risk=excluded.risk,last_seen_at=excluded.last_seen_at,last_run_id=excluded.last_run_id;
     if not old_found or old_value is distinct from new_value then
       insert into public.edge_observations(opportunity_id,run_id,observed_at,value_text) values(v->>'id',rid,t,new_value);
     end if;
