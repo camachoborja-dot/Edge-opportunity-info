@@ -30,9 +30,9 @@ const EdgeLife=(function lifeFactory(){
   const b=root?.editorial||{},c=b.contextFeatures||{},a=b.anticipationFeatures||{},f=b.interestFeatures||{};
   const start=validDate(c.startsOn)??validDate(a.milestoneOn),end=validDate(c.endsOn)??start,cities=new Set(c.cities||[]);
   if(!cities.size||start===null||end===null||!["culture","sports","travel","community","family","nature","learning","hobbies"].includes(f.desk))return [];
-  const out=[];for(const x of rows||[]){const k=x?.editorial,g=k?.contextFeatures||{},ff=k?.interestFeatures||{};if(!k||x.id===root.id||!clean(x.url)||!["food","travel","mobility","culture","shopping","nature","sports","hobbies","family","community"].includes(ff.desk)||ff.desk===f.desk||!(g.cities||[]).some(t=>cities.has(t))||(c.country&&g.country&&c.country!==g.country)||lifecycle(x,now).key==="past")continue;
-   const s=validDate(g.startsOn)??validDate(k.anticipationFeatures?.milestoneOn),e=validDate(g.endsOn)??s,dated=s!==null&&e!==null&&s<=end+DAY&&e>=start-DAY,evergreen=s===null&&ff.type==="recommendation";if(!dated&&!evergreen)continue;
-   out.push({item:x,reason:dated?"Coincide en ciudad y fechas próximas":"Recomendación en la misma ciudad; comprueba horarios",rank:dated?2:1,travel:city!=="any"&&!cities.has(city)&&ff.desk==="travel"});
+  const out=[];for(const x of rows||[]){const k=x?.editorial,g=k?.contextFeatures||{},ff=k?.interestFeatures||{};if(!k||x.id===root.id||x.url===root.url||!clean(x.url)||!["food","travel","mobility","culture","shopping","nature","sports","hobbies","family","community"].includes(ff.desk)||!(g.cities||[]).some(t=>cities.has(t))||(c.country&&g.country&&c.country!==g.country)||lifecycle(x,now).key==="past")continue;
+   const s=validDate(g.startsOn)??validDate(k.anticipationFeatures?.milestoneOn),e=validDate(g.endsOn)??s,dated=s!==null&&e!==null&&s<=end+DAY&&e>=start-DAY,evergreen=s===null&&ff.type==="recommendation";if(!dated)continue;
+   out.push({item:x,reason:"Coincide en ciudad y fechas próximas",rank:2,travel:city!=="any"&&!cities.has(city)&&ff.desk==="travel"});
   }
   out.sort((a,b)=>Number(b.travel)-Number(a.travel)||b.rank-a.rank);const desks=new Map();return out.filter(r=>{const d=r.item.editorial.interestFeatures.desk,n=desks.get(d)||0;desks.set(d,n+1);return n<2}).slice(0,6);
  }
@@ -52,6 +52,11 @@ const EdgeLife=(function lifeFactory(){
   for(const x of Array.isArray(root?.linkedOptions)?root.linkedOptions:[]){
    if(!x?.id||seen.has(x.id)||!clean(x.url)||!clean(x.evidenceUrl)||!(Date.parse(x.expiresAt)>now)||Date.parse(x.checkedAt)>now||(x.closesAt&&Date.parse(x.closesAt)<=now))continue;
    if(x.audience==="visitor"&&(city==="any"||city===x.city)||x.audience==="local"&&city!==x.city)continue;
+   const b=root?.editorial||{},c=b.contextFeatures||{},a=b.anticipationFeatures||{},s=validDate(c.startsOn)??validDate(a.milestoneOn),e=validDate(c.endsOn)??s;
+   if(s!==null&&e!==null&&["stay","transport","food","activities"].includes(x.group)){
+    const os=validDate(x.serviceStartsOn),oe=validDate(x.serviceEndsOn);
+    if(os===null||oe===null||oe<os||oe<s-DAY||os>e+DAY)continue;
+   }
    seen.add(x.id);out.push({...x,status:x.opensAt&&Date.parse(x.opensAt)>now?"upcoming":"published"});
   }
   return out;

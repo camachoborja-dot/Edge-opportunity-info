@@ -9,27 +9,55 @@ const EdgeActions=(function actionsFactory(){
  const enc=encodeURIComponent;
  const maps=q=>"https://www.google.com/maps/search/?api=1&query="+enc(q);
  const dates=(start,end)=>start?(start===end||!end?start:start+" – "+end):"Elige tus fechas";
+ const localDate=(now,tz)=>{try{const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:tz||"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(now)).map(v=>[v.type,v.value]));return iso(p.year+"-"+p.month+"-"+p.day)}catch{return null}};
+ const search=q=>"https://www.google.com/search?q="+enc(q);
+ function windowForItem(x,{now=Date.now()}={}){
+  const b=x?.editorial||{},c=b.contextFeatures||{},a=b.anticipationFeatures||{};
+  const start=iso(c.startsOn)||iso(a.milestoneOn)||iso(x?.startsOn),end=iso(c.endsOn)||iso(x?.endsOn)||start,today=localDate(now,a.timezone||c.timezone);
+  if(!start||!end||end<start||!today||end<today)return null;
+  // A one-day event gets a suggested trip window, not a claim about the user's itinerary.
+  const from=start===end?(shift(start,-1)<today?today:shift(start,-1)):(start<today?today:start),to=start===end?shift(end,1):end;
+  return {start,end,from,to,stay:start===end?{checkin:from,checkout:shift(end,1)}:null,today};
+ }
+ function plansForItem(x,rows,{now=Date.now()}={}){
+  const w=windowForItem(x,{now});if(!w)return [];
+  const b=x?.editorial||{},citiesOf=y=>y?.editorial?.contextFeatures?.cities||[y?.city].filter(Boolean),places=citiesOf(x);
+  if(!places.length)return [];
+  const kinds=new Set(["culture","sports","family","community","nature","food","hobbies","learning","travel","wellbeing"]);
+  const seen=new Set(),out=[];
+  for(const y of Array.isArray(rows)?rows:[]){
+   if(!y||!y.editorial||y.id===x.id||y.url===x.url||!valid(y.url)||!kinds.has(y.editorial?.interestFeatures?.desk)||!citiesOf(y).some(k=>places.includes(k)))continue;
+   const c=y.editorial.contextFeatures||{},a=y.editorial.anticipationFeatures||{},s=iso(c.startsOn)||iso(a.milestoneOn),e=iso(c.endsOn)||s;
+   if(!s||!e||e<s||e<w.from||s>w.to||e<w.today)continue;
+   if(seen.has(y.url))continue;seen.add(y.url);out.push({item:y,start:s,end:e});
+  }
+  return out.sort((a,b)=>a.start.localeCompare(b.start)).slice(0,12);
+ }
  function forItem(x,{city="any",now=Date.now()}={}){
   const b=x?.editorial||{},f=b.interestFeatures||{},c=b.contextFeatures||{},a=b.anticipationFeatures||{},desk=f.desk||x?.desk;
   const destination=(c.cities||[x?.city]).find(k=>cities[k]),name=cities[destination],origin=cities[city],visitor=!!(name&&origin&&city!==destination);
-  const start=iso(c.startsOn)||iso(a.milestoneOn)||iso(x?.startsOn),end=iso(c.endsOn)||start;
+  const window=windowForItem(x,{now}),start=window?.start||null,end=window?.end||null;
   const event=["event","presale"].includes(a.kind)||["culture","sports","family","community","hobbies","learning"].includes(desk)&&f.type==="experience"||x?.event===true;
   const u=valid(x?.url)?x.url:null,actions=[];
-  const push=(key,label,provider,url,hint="")=>{if(valid(url))actions.push({key,label,provider,url,hint})};
+  const push=(key,label,provider,url,hint="",extra={})=>{if(valid(url)||extra.internal)actions.push({key,label,provider,url,hint,...extra})};
   const tm=u&&/^https:\/\/(?:www\.)?ticketmaster\.com\.mx\//i.test(u);
   const primary=tm?["ticket","Boletos"]:event?[ "ticket",desk==="learning"?"Inscripción":"Entradas"]:desk==="food"?["food","Menú"]:desk==="assets"?["home","Ver inmueble"]:desk==="shopping"||desk==="style"||desk==="home"?["shop","Ver producto"]:desk==="learning"?["learn","Ver curso"]:["globe","Fuente"];
   if(u)push(primary[0],primary[1],tm?"Ticketmaster":(x.source||x.provider||"Proveedor original"),u,"Consulta las condiciones");
   if(name&&event){
    if(visitor){
-    // Search portal, not a quote. Suggested check-in/out are editable at the provider.
-    const dayOnly=start&&end===start&&start>=new Date(now).toISOString().slice(0,10);
-    const q="https://www.booking.com/searchresults.es-mx.html?ss="+enc(name)+(dayOnly?"&checkin="+shift(start,-1)+"&checkout="+shift(start,1):"");
-    push("bed","Hotel","Booking.com",q,dayOnly?"Fechas sugeridas: "+dates(shift(start,-1),shift(start,1)):"Elige fechas de estancia");
-    push("plane","Vuelos","Google Flights","https://www.google.com/travel/flights?hl=es&curr=MXN",origin+" → "+name+" · "+dates(start,end));
+    const stay=window?.stay;
+    const q="https://www.booking.com/searchresults.es-mx.html?ss="+enc(name)+(stay?"&checkin="+stay.checkin+"&checkout="+stay.checkout:"");
+    push("bed","Hotel","Booking.com",q,stay?"Estancia sugerida: "+dates(stay.checkin,stay.checkout):"Selecciona fechas dentro del evento");
+    const flightQuery="vuelos "+origin+" a "+name+(stay?" ida "+stay.checkin+" regreso "+stay.checkout:window?" entre "+window.from+" y "+window.to:"");
+    push("plane","Vuelos","Buscar vuelos",search(flightQuery),origin+" → "+name+" · "+(window?dates(window.from,window.to):"Elige tus fechas")+" · confirma en el proveedor");
    }
-   const agenda=destination==="cdmx"?"https://carteleracultural.cdmx.gob.mx/":maps("Actividades y atracciones en "+name);
-   push("compass","Qué hacer",destination==="cdmx"?"Cartelera cultural":"Google Maps",agenda,name+" · "+dates(start,end));
-   push("food","Dónde comer","Google Maps",maps("Restaurantes cerca de "+name),"Consulta horarios y precios");
+   if(window){
+    push("compass","Qué hacer","EDGE · agenda por fechas",null,name+" · "+dates(window.from,window.to),{internal:"destination_plans"});
+    push("food","Dónde comer","Buscar restaurantes",maps("Restaurantes cerca de "+(x.venue||x.place||name)),"Para "+dates(window.from,window.to)+" · horarios y ofertas por confirmar");
+   }else{
+    push("compass","Qué hacer","Google Maps",maps("Lugares para visitar en "+name),"Recomendaciones generales; no son eventos con fecha");
+    push("food","Dónde comer","Google Maps",maps("Restaurantes cerca de "+name),"Consulta horarios y precios");
+   }
    if(!visitor)push("map","Cómo llegar","Google Maps",maps((x.venue||x.place||x.title||name)+" "+name),"Consulta la ruta");
    else push("map","Transporte","Google Maps",maps(name+" transporte público"),"Consulta opciones locales");
   }else if(name){
@@ -38,6 +66,6 @@ const EdgeActions=(function actionsFactory(){
   }
   return actions;
  }
- return {cities,icon,forItem};
+ return {cities,icon,forItem,windowForItem,plansForItem};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=EdgeActions;
