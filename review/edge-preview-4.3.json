@@ -1,0 +1,210 @@
+{
+  "assets": [
+    {
+      "id": "bsb",
+      "filename": "Backstreet Boys 2019 by Glenn Francis.jpg",
+      "author": "© Glenn Francis / PacificProDigital.com",
+      "caption": "Backstreet Boys en 2019. Foto de archivo del grupo.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Backstreet_Boys_2019_by_Glenn_Francis.jpg"
+    },
+    {
+      "id": "run",
+      "filename": "Parque Ecológico de Xochimilco.jpg",
+      "author": "KarlaHdzC",
+      "caption": "Parque Ecológico de Xochimilco, 2015. Foto del recinto.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Parque_Ecol%C3%B3gico_de_Xochimilco.jpg"
+    },
+    {
+      "id": "fair",
+      "filename": "Feria de Leon.png",
+      "author": "FXE3212",
+      "caption": "Feria Estatal de León, 2015. Foto de archivo.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Feria_de_Leon.png"
+    },
+    {
+      "id": "workshop",
+      "filename": "Casa de la cultura de morelia en la noche.JPG",
+      "author": "Cocojorgemedina",
+      "caption": "Jardín junto a la Casa de la Cultura de Morelia, archivo publicado en 2009.",
+      "license": "Dominio público",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Casa_de_la_cultura_de_morelia_en_la_noche.JPG#Licensing",
+      "source": "https://commons.wikimedia.org/wiki/File:Casa_de_la_cultura_de_morelia_en_la_noche.JPG"
+    },
+    {
+      "id": "stadium",
+      "filename": "Vista aérea del Autódromo Hermanos Rodríguez 01.jpg",
+      "author": "ProtoplasmaKid",
+      "caption": "Estadio GNP Seguros y Autódromo Hermanos Rodríguez, vista aérea de 2025.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_del_Aut%C3%B3dromo_Hermanos_Rodr%C3%ADguez_01.jpg"
+    },
+    {
+      "id": "fairEntrance",
+      "filename": "Feria León.jpg",
+      "author": "PabloBWV",
+      "caption": "Feria Estatal de León, archivo de 2017.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Feria_Le%C3%B3n.jpg"
+    }
+  ],
+  "cards": [
+    {
+      "id": "bsb",
+      "city": "cdmx",
+      "place": "Estadio GNP Seguros · CDMX",
+      "phase": "Próxima preventa · 14 dic",
+      "title": "Backstreet Boys: una fecha más para verlos",
+      "desc": "Concierto anunciado para el 25 de abril de 2027.",
+      "value": "Preventa anunciada · 14:00 h",
+      "tags": [
+        "Música",
+        "Viajes",
+        "Anticipación"
+      ],
+      "provider": "Ticketmaster",
+      "url": "https://www.ticketmaster.com.mx/backstreet-boys-into-the-millennium-homecoming-ciudad-de-mexico-25-04-2027/event/1400658B8A66796D",
+      "options": [
+        [
+          "Preventa Banamex",
+          "14 dic, 14:00–23:00 h",
+          "Consulta condiciones y cupo.",
+          "bsb"
+        ],
+        [
+          "Venta Fan Club",
+          "14 dic, 14:00–23:00 h",
+          "Consulta condiciones de acceso.",
+          "bsb"
+        ],
+        [
+          "Venta general",
+          "15 dic, 14:00 h",
+          "Precio e inventario sin confirmar.",
+          "stadium"
+        ],
+        [
+          "Paquetes VIP",
+          "Venta anunciada desde el 14 dic",
+          "Verifica los servicios incluidos y precio final.",
+          "stadium"
+        ]
+      ]
+    },
+    {
+      "id": "run",
+      "city": "cdmx",
+      "place": "Parque Ecológico Xochimilco · CDMX",
+      "phase": "Inscripción · hasta 18 dic",
+      "title": "Corre 5 km en el Parque Ecológico",
+      "desc": "Carrera del Ajolote, 31 de enero de 2027.",
+      "value": "$450 MXN + servicio online",
+      "tags": [
+        "Deporte",
+        "Naturaleza",
+        "Oferta"
+      ],
+      "provider": "Asdeporte",
+      "url": "https://www.asdeporte.com/evento/carrera-del-ajolote-2027-x1j/inscripciones-y-precios",
+      "options": [
+        [
+          "Inscripción en preventa",
+          "$450 MXN",
+          "Hasta 18 dic. Cargo online adicional.",
+          "run"
+        ],
+        [
+          "Inscripción normal",
+          "$550 MXN",
+          "19 dic–27 ene. Sujeta al cupo.",
+          "run"
+        ]
+      ]
+    },
+    {
+      "id": "fair",
+      "city": "leon",
+      "place": "León · Guanajuato",
+      "phase": "8 ene–4 feb 2027",
+      "title": "Un fin de semana de experiencias en León",
+      "desc": "Feria Estatal de León: música, circo, hielo, Pixar y gastronomía.",
+      "value": "Acceso anunciado $15 MXN",
+      "tags": [
+        "Familia",
+        "Gastronomía",
+        "Música"
+      ],
+      "provider": "Gobierno de Guanajuato",
+      "url": "https://boletines.guanajuato.gob.mx/2026/11/26/feria-de-leon-2027-una-celebracion-para-crear-recuerdos-en-familia-libia-dennise/",
+      "options": [
+        [
+          "Experiencia Disney y Pixar",
+          "Sin cargo adicional anunciado",
+          "Consulta condiciones de acceso.",
+          "fairEntrance"
+        ],
+        [
+          "Circo y patinaje",
+          "Incluidos en el acceso anunciado",
+          "Comprueba programación y cupo.",
+          "fair"
+        ],
+        [
+          "Conciertos gratuitos",
+          "Siete anunciados",
+          "Consulta requisitos y fechas.",
+          "fair"
+        ],
+        [
+          "Pabellón gastronómico",
+          "Precio por consultar",
+          "Oferta de cocina regional.",
+          "fairEntrance"
+        ]
+      ]
+    },
+    {
+      "id": "workshop",
+      "city": "morelia",
+      "place": "Casa de la Cultura · Morelia",
+      "phase": "Inscripciones · hasta 16 dic",
+      "title": "Aprende fotografía, cine o cerámica",
+      "desc": "Más de 130 talleres desde enero de 2027.",
+      "value": "$50 inscripción + $300 por taller",
+      "tags": [
+        "Aprendizaje",
+        "Cultura",
+        "Creatividad"
+      ],
+      "provider": "Secretaría de Cultura de Michoacán",
+      "url": "https://cultura.michoacan.gob.mx/noticias/casa-de-la-cultura-de-morelia-abre-inscripciones-para-mas-de-130-talleres/",
+      "options": [
+        [
+          "Fotografía y cine",
+          "Cuotas publicadas: $50 + $300",
+          "Consulta horarios y cupo.",
+          "workshop"
+        ],
+        [
+          "Modelado en barro",
+          "Cuotas publicadas: $50 + $300",
+          "Consulta materiales y requisitos.",
+          "workshop"
+        ],
+        [
+          "Música y danza",
+          "Cuotas publicadas: $50 + $300",
+          "Consulta disciplinas y niveles.",
+          "workshop"
+        ]
+      ]
+    }
+  ]
+}

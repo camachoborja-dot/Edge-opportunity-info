@@ -1,0 +1,27 @@
+name: EDGE 4.3 - preview con fotos integradas
+on:
+  push:
+    branches: [feature/edge-life-engine-4]
+    paths:
+      - 'review/edge-preview-4.3*'
+      - 'scripts/build-photo-preview.py'
+      - '.github/workflows/edge-photo-preview.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Integrar y validar las fotografías
+        run: python3 scripts/build-photo-preview.py
+      - name: Guardar prueba autónoma
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: EDGE-4.3-fotos-integradas
+          path: review-artifact/
+          retention-days: 7
+          if-no-files-found: error

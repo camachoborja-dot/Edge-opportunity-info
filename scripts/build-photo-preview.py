@@ -1,0 +1,41 @@
+"""Create an offline HTML preview; fail if any real image is unavailable."""
+from pathlib import Path
+import base64, hashlib, json, re, subprocess, tempfile, urllib.request, urllib.parse, shutil
+root=Path(__file__).resolve().parents[1]
+data=json.loads((root/'review/edge-preview-4.3.json').read_text())
+photos={}
+agent='EDGE editorial preview/4.3 (github.com/camachoborja-dot/Edge-opportunity-info)'
+with tempfile.TemporaryDirectory() as tmp:
+    for a in data['assets']:
+        filename=a['filename'].replace(' ','_')
+        digest=hashlib.md5(filename.encode()).hexdigest()
+        url='https://upload.wikimedia.org/wikipedia/commons/'+digest[0]+'/'+digest[:2]+'/'+urllib.parse.quote(filename)
+        req=urllib.request.Request(url,headers={'User-Agent':agent})
+        with urllib.request.urlopen(req,timeout=35) as res:
+            if urllib.parse.urlparse(res.geturl()).hostname not in ('upload.wikimedia.org','thumb.wikimedia.org'):
+                raise RuntimeError('Unexpected image host')
+            if res.headers.get_content_type() not in ('image/jpeg','image/png'):
+                raise RuntimeError('Not an image: '+a['id'])
+            payload=res.read(13*1024*1024)
+        if len(payload)>=13*1024*1024:
+            raise RuntimeError('Image size exceeded')
+        original=Path(tmp)/(a['id']+Path(filename).suffix.lower())
+        original.write_bytes(payload)
+        out=Path(tmp)/(a['id']+'.jpg')
+        magick=shutil.which('magick') or shutil.which('convert')
+        if not magick: raise RuntimeError('ImageMagick is required')
+        subprocess.run([magick,str(original),'-auto-orient','-resize','1100x1100>','-strip','-quality','86',str(out)],check=True,timeout=30)
+        b=out.read_bytes()
+        if not b.startswith(b'\xff\xd8') or len(b)<1000: raise RuntimeError('Invalid image bytes')
+        photos[a['id']]={**a,'image':'data:image/jpeg;base64,'+base64.b64encode(b).decode('ascii')}
+        print('PHOTO',a['id'],len(b),flush=True)
+assert len(photos)==6
+assert all(c['id'] in photos and all(o[3] in photos for o in c['options']) for c in data['cards'])
+html=(root/'review/edge-preview-4.3.template.html').read_text()
+assert html.count('__EDGE_DATA__')==1
+html=html.replace('__EDGE_DATA__',json.dumps({'cards':data['cards'],'photos':photos},ensure_ascii=False).replace('<','\\u003c'))
+out=root/'review-artifact'
+out.mkdir(exist_ok=True)
+(out/'EDGE-4.3.html').write_text(html)
+(out/'LEEME.txt').write_text('Abre EDGE-4.3.html en tu navegador. Las seis fotos están incrustadas y no requieren internet. 4 fichas, 13 alternativas. Selección editorial fechada; no hay cuenta ni publicación en producción.')
+print('PASS: 6 embedded photos, 4 cards, 13 options')
