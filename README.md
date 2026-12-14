@@ -6,3 +6,9 @@ Una vez desplegado, comprobar la página principal y /api/feed: deben responder 
 
 ## EDGE Swipe (rama de revisión)
 `public/index.html` es la nueva experiencia móvil de swipe vertical. `public/dashboard.html` conserva el MVP original. Ejecuta `npm run dev` y abre `http://127.0.0.1:3000`; `npm test` verifica los adaptadores y la lógica anterior. `python test/swipe-smoke.py` prueba la experiencia móvil con datos simulados. El modo Laboratorio contiene únicamente ejemplos ficticios. El script `node scripts/build-review-snapshot.js` crea una copia HTML autónoma a partir de las fuentes públicas, sin credenciales ni GPS en la copia. No se habilita producción desde esta rama.
+
+### Gestos de descubrimiento
+- Arriba: siguiente oportunidad, sin guardarla ni descartarla. Desplazamiento vertical nativo.
+- Izquierda: no me interesa; oculta la tarjeta del feed y de Explorar (preferencia local, reversible en Filtros → Restaurar descartadas).
+- Derecha: me interesa; guarda la oportunidad de forma idempotente y avanza. En la última tarjeta permanece disponible para consultar Guardadas. Una tarjeta previamente guardada no se elimina por un descarte accidental.
+- Botones equivalentes y flechas del teclado. Sin envío de las decisiones al servidor.

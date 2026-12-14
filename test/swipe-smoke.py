@@ -43,7 +43,36 @@ async def run():
         await p.locator('[data-action=filters]').click();await p.locator('#scopeSelect').select_option('global');await p.locator('[data-action=apply-filters]').click();assert await p.locator('.slide').count()==1;print('PASS 6: scope filters')
         await p.locator('#nav [data-nav=sources]').click();assert await p.locator('.listrow').count()==70
         await p.locator('#nav [data-nav=radar]').click();await p.locator('#radarForm input').fill('Local');await p.locator('#radarForm button').click();assert await p.locator('[data-remove]').count()==1;print('PASS 7: catalog and radar')
-        await p.set_viewport_size({'width':360,'height':640});assert await p.evaluate('document.documentElement.scrollWidth')<=360;assert not errors,errors;print('7 mobile swipe scenarios passed; no JS errors')
+        # Horizontal decisions are independent of vertical navigation.
+        await p.locator('#nav [data-nav=discover]').click();await p.locator('#labMode').click()
+        await p.wait_for_function("document.querySelector('#counter').textContent==='1 / 14'")
+        first=await p.locator('.slide').first.locator('[data-save]').get_attribute('data-save')
+        second=await p.locator('.slide').nth(1).locator('[data-save]').get_attribute('data-save')
+        async def horizontal(direction):
+            r=await p.locator('#feed').bounding_box();y=r['y']+r['height']*.27
+            x0=r['x']+r['width']*(.25 if direction=='right' else .75);x1=r['x']+r['width']*(.75 if direction=='right' else .25)
+            await c.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x0,'y':y}]})
+            for i in range(1,11):
+                await c.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x0+(x1-x0)*i/10,'y':y}]});await p.wait_for_timeout(20)
+            await c.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+        await horizontal('right')
+        await p.wait_for_function("document.querySelector('#counter').textContent==='2 / 14'")
+        assert first in await p.evaluate("JSON.parse(localStorage.getItem('edge.saved')).map(x=>x.id)")
+        assert second not in await p.evaluate("JSON.parse(localStorage.getItem('edge.saved')).map(x=>x.id)")
+        print('PASS 8: native swipe right saves and advances')
+        await horizontal('left')
+        await p.wait_for_function("document.querySelectorAll('.slide').length===13")
+        assert second in await p.evaluate("JSON.parse(localStorage.getItem('edge.dismissed.v1'))")
+        assert await p.locator('[data-save="'+second+'"]').count()==0
+        assert second not in await p.evaluate("JSON.parse(localStorage.getItem('edge.saved')).map(x=>x.id)")
+        print('PASS 9: native swipe left dismisses without saving')
+        await p.locator('#nav [data-nav=saved]').click();assert await p.locator('.listrow').count()==2
+        await p.reload();await p.locator('#labMode').click();await p.wait_for_function("document.querySelectorAll('.slide').length===13")
+        await p.locator('[data-action=filters]').click();await p.locator('[data-action=restore-dismissed]').click()
+        await p.wait_for_function("document.querySelectorAll('.slide').length===14")
+        assert await p.evaluate("localStorage.getItem('edge.dismissed.v1')===null")
+        print('PASS 10: persistence and restoration of dismissed opportunities')
+        await p.set_viewport_size({'width':360,'height':640});assert await p.evaluate('document.documentElement.scrollWidth')<=360;assert not errors,errors;print('10 mobile swipe scenarios passed; no JS errors')
         await browser.close()
 try:asyncio.run(run())
 finally:server.shutdown();server.server_close()
