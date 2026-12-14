@@ -872,10 +872,12 @@
     ]
   },
   "volumeAndCombinations": {
-    "version": "3.8",
+    "version": "4.4",
     "dailyPrivateDraftCapacity": 120,
     "pendingReviewLimit": 100,
     "researchRoundsLocal": [
+      "00:00",
+      "04:00",
       "08:00",
       "12:00",
       "16:00",
@@ -891,11 +893,11 @@
     "potentialCrossFamilyPairs": 1572,
     "meaning": "Potential pairs describe search space, not discoveries. Actual combinations require both reviewed tags on one current item. A swipe removes that item across all combinations.",
     "renewal": "Prioritize source rechecks for reviews expiring in 24h; propose manual renewal without changing last-seen or validity automatically.",
-    "limits": "120 private draft creations/day (shared with collectors), 100 pending maximum. 100 researched candidates/day is an operational target, not guaranteed supply. 50 first-ever audited approvals still live on the local date are the publication target. No automatic publication.",
+    "limits": "Six rounds every four hours; up to 20 new candidates each; 100 researched target/day; 120 private creations/day shared; 100 pending maximum; 50 first audited approvals still live target, not guarantee. Manual approval only.",
     "editorialGoal": "Grow supply across city × desk × discovery type and distinct topic combinations; preserve source evidence, location and unknowns.",
     "dailyCandidateTarget": 100,
     "dailyNewPublicationTarget": 50,
-    "perRoundCandidateTarget": 25,
+    "perRoundCandidateTarget": 20,
     "measurement": "edge_admin_private.editorial_daily_volume() distinguishes created, firstApproved, newLive, renewed, pending, stalePending and publicationGap."
   }
 }

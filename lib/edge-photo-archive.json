@@ -42,5 +42,60 @@
     "rights": "authorized",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "sourceUrl": "https://www.chipinque.org.mx/tienda/entrada-individual",
+    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/IMAGEN_CHIPINQUE.jpg",
+    "kind": "venue_archive",
+    "caption": "Vista de la Reserva Natural Chipinque, 2018.",
+    "attribution": "ArturoSebastianGonzalez",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:IMAGEN_CHIPINQUE.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "sourceUrl": "https://uriarte-talavera.squarespace.com/visita-uriarte",
+    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/VasesUriarte.JPG",
+    "kind": "venue_archive",
+    "caption": "Piezas de Uriarte Talavera, fotografía de archivo de 2010.",
+    "attribution": "AlejandroLinaresGarcia",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:VasesUriarte.JPG",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "sourceUrl": "https://sic.cultura.gob.mx/ficha.php?disciplina=&table=museo&table_id=805",
+    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Casa_estudio_Diego_Rivera_y_Frida_Kahlo.jpg",
+    "kind": "venue_archive",
+    "caption": "Casa Estudio Diego Rivera y Frida Kahlo, fotografía del 10 de febrero de 2026.",
+    "attribution": "Tucita33",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Casa_estudio_Diego_Rivera_y_Frida_Kahlo.jpg",
+    "rights": "authorized",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "sourceUrl": "https://africamsafari.com/preguntas-frecuentes/",
+    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Africam_Safari.jpg",
+    "kind": "venue_archive",
+    "caption": "Africam Safari, fotografía de archivo de diciembre de 2022.",
+    "attribution": "August Dominus",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Africam_Safari.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "sourceUrl": "https://www.luztopia.mx/info/",
+    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Fuente_del_Parque_Fundidora.jpg",
+    "kind": "venue_archive",
+    "caption": "Parque Fundidora, fotografía de 2023; no muestra el festival Luztopía.",
+    "attribution": "Pequeño mar",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Fuente_del_Parque_Fundidora.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
   }
 ]

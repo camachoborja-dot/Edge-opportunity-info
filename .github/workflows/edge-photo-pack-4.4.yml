@@ -1,0 +1,22 @@
+name: EDGE 4.4 photo pack
+on:
+  push:
+    branches: [feature/edge-life-engine-4]
+    paths: ['review/edge-extra-photos-4.4.json','scripts/build-extra-photos-4.4.py','.github/workflows/edge-photo-pack-4.4.yml']
+permissions:
+  contents: read
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 scripts/build-extra-photos-4.4.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: EDGE-4.4-extra-photos
+          path: review-extra/
+          retention-days: 7
+          if-no-files-found: error

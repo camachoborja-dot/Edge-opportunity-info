@@ -1,0 +1,43 @@
+'use strict';
+const EdgeActions=(function actionsFactory(){
+ const cities={cdmx:"Ciudad de México",puebla:"Puebla",guadalajara:"Guadalajara",monterrey:"Monterrey",merida:"Mérida",queretaro:"Querétaro",tijuana:"Tijuana",cancun:"Cancún",leon:"León",morelia:"Morelia",madrid:"Madrid",barcelona:"Barcelona","san-francisco":"San Francisco"};
+ const paths={ticket:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M15 7v3m0 4v3M3 11h2m-2 2h2"/>',bed:'<path d="M3 18V5m18 13v-6a3 3 0 0 0-3-3H8v9M3 15h18M5 10h3M3 18v2m18-2v2"/>',plane:'<path d="M22 2 9 15l-5-1-2 2 5 2 2 4 2-2-1-5L22 2ZM8 12 2 8l2-2 8 2m0 8 4 6 2-2-2-8"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/>',map:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',food:'<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18m13-18c-3 2-4 5-4 9h4m0-9v18"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-4 4-4 14 0 18m0-18c4 4 4 14 0 18"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',shop:'<path d="M4 8h16l1 13H3L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/>',learn:'<path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6l6 3 6-3v-6"/>',play:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/>',home:'<path d="m3 11 9-8 9 8M5 10v11h14V10m-9 11v-7h4v7"/>'};
+ const icon=k=>'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[k]||paths.globe)+'</svg>';
+ const valid=s=>typeof s==="string"&&/^https:\/\/[a-z0-9.-]+(?:[/?#]|$)/i.test(s)&&!/[\\\s]/.test(s);
+ const iso=s=>{if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const d=new Date(s+"T00:00:00Z");return Number.isFinite(+d)&&d.toISOString().slice(0,10)===s?s:null};
+ const shift=(s,n)=>{if(!iso(s))return null;const d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+ const enc=encodeURIComponent;
+ const maps=q=>"https://www.google.com/maps/search/?api=1&query="+enc(q);
+ const dates=(start,end)=>start?(start===end||!end?start:start+" – "+end):"Elige tus fechas";
+ function forItem(x,{city="any",now=Date.now()}={}){
+  const b=x?.editorial||{},f=b.interestFeatures||{},c=b.contextFeatures||{},a=b.anticipationFeatures||{},desk=f.desk||x?.desk;
+  const destination=(c.cities||[x?.city]).find(k=>cities[k]),name=cities[destination],origin=cities[city],visitor=!!(name&&origin&&city!==destination);
+  const start=iso(c.startsOn)||iso(a.milestoneOn)||iso(x?.startsOn),end=iso(c.endsOn)||start;
+  const event=["event","presale"].includes(a.kind)||["culture","sports","family","community","hobbies","learning"].includes(desk)&&f.type==="experience"||x?.event===true;
+  const u=valid(x?.url)?x.url:null,actions=[];
+  const push=(key,label,provider,url,hint="")=>{if(valid(url))actions.push({key,label,provider,url,hint})};
+  const tm=u&&/^https:\/\/(?:www\.)?ticketmaster\.com\.mx\//i.test(u);
+  const primary=tm?["ticket","Boletos"]:event?[ "ticket",desk==="learning"?"Inscripción":"Entradas"]:desk==="food"?["food","Menú"]:desk==="assets"?["home","Ver inmueble"]:desk==="shopping"||desk==="style"||desk==="home"?["shop","Ver producto"]:desk==="learning"?["learn","Ver curso"]:["globe","Fuente"];
+  if(u)push(primary[0],primary[1],tm?"Ticketmaster":(x.source||x.provider||"Proveedor original"),u,"Consulta las condiciones");
+  if(name&&event){
+   if(visitor){
+    // Search portal, not a quote. Suggested check-in/out are editable at the provider.
+    const dayOnly=start&&end===start&&start>=new Date(now).toISOString().slice(0,10);
+    const q="https://www.booking.com/searchresults.es-mx.html?ss="+enc(name)+(dayOnly?"&checkin="+shift(start,-1)+"&checkout="+shift(start,1):"");
+    push("bed","Hotel","Booking.com",q,dayOnly?"Fechas sugeridas: "+dates(shift(start,-1),shift(start,1)):"Elige fechas de estancia");
+    push("plane","Vuelos","Google Flights","https://www.google.com/travel/flights?hl=es&curr=MXN",origin+" → "+name+" · "+dates(start,end));
+   }
+   const agenda=destination==="cdmx"?"https://carteleracultural.cdmx.gob.mx/":maps("Actividades y atracciones en "+name);
+   push("compass","Qué hacer",destination==="cdmx"?"Cartelera cultural":"Google Maps",agenda,name+" · "+dates(start,end));
+   push("food","Dónde comer","Google Maps",maps("Restaurantes cerca de "+name),"Consulta horarios y precios");
+   if(!visitor)push("map","Cómo llegar","Google Maps",maps((x.venue||x.place||x.title||name)+" "+name),"Consulta la ruta");
+   else push("map","Transporte","Google Maps",maps(name+" transporte público"),"Consulta opciones locales");
+  }else if(name){
+   push("map","Ubicación","Google Maps",maps((x.venue||x.place||x.title||name)+" "+name),"Consulta la ubicación");
+   if(desk==="food"||desk==="travel"||desk==="nature"||desk==="hobbies")push("compass","Qué hacer","Google Maps",maps("Actividades en "+name),"Explora la ciudad");
+  }
+  return actions;
+ }
+ return {cities,icon,forItem};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=EdgeActions;

@@ -1,0 +1,147 @@
+[
+  {
+    "id": "chipinque",
+    "filename": "IMAGEN CHIPINQUE.jpg",
+    "author": "ArturoSebastianGonzalez",
+    "caption": "Vista de la Reserva Natural Chipinque, 2018.",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:IMAGEN_CHIPINQUE.jpg",
+    "card": {
+      "id": "chipinque",
+      "city": "monterrey",
+      "desk": "nature",
+      "place": "Reserva Natural Chipinque · Nuevo León",
+      "phase": "Plan al aire libre",
+      "title": "Descubre los senderos de Chipinque",
+      "desc": "Acceso a la reserva; estacionamiento y cumbres no incluidos.",
+      "value": "Entrada individual publicada: $88 MXN",
+      "tags": [
+        "Naturaleza",
+        "México"
+      ],
+      "provider": "Reserva Natural Chipinque",
+      "url": "https://www.chipinque.org.mx/tienda/entrada-individual",
+      "event": false,
+      "startsOn": null,
+      "endsOn": null,
+      "options": []
+    }
+  },
+  {
+    "id": "talavera",
+    "filename": "VasesUriarte.JPG",
+    "author": "AlejandroLinaresGarcia",
+    "caption": "Piezas de Uriarte Talavera, fotografía de archivo de 2010.",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:VasesUriarte.JPG",
+    "card": {
+      "id": "talavera",
+      "city": "puebla",
+      "desk": "hobbies",
+      "place": "Taller Uriarte · Centro Histórico de Puebla",
+      "phase": "Experiencia creativa",
+      "title": "Pinta tu propia pieza de talavera",
+      "desc": "Tour guiado de 50 min o taller de pintura de aproximadamente 3 horas; requiere reserva previa.",
+      "value": "Tour $150 MXN L–V · taller desde $1,000 MXN",
+      "tags": [
+        "Creatividad",
+        "México"
+      ],
+      "provider": "Uriarte Talavera",
+      "url": "https://uriarte-talavera.squarespace.com/visita-uriarte",
+      "event": false,
+      "startsOn": null,
+      "endsOn": null,
+      "options": []
+    }
+  },
+  {
+    "id": "casaestudio",
+    "filename": "Casa estudio Diego Rivera y Frida Kahlo.jpg",
+    "author": "Tucita33",
+    "caption": "Casa Estudio Diego Rivera y Frida Kahlo, fotografía del 10 de febrero de 2026.",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Casa_estudio_Diego_Rivera_y_Frida_Kahlo.jpg",
+    "card": {
+      "id": "casaestudio",
+      "city": "cdmx",
+      "desk": "culture",
+      "place": "Casa Estudio Diego Rivera y Frida Kahlo · San Ángel",
+      "phase": "Arte y arquitectura",
+      "title": "Descubre la arquitectura de O'Gorman",
+      "desc": "Conoce el conjunto de casas-estudio asociado a los artistas y a la arquitectura moderna mexicana.",
+      "value": "Consulta tarifa vigente",
+      "tags": [
+        "Cultura",
+        "México"
+      ],
+      "provider": "Sistema de Información Cultural",
+      "url": "https://sic.cultura.gob.mx/ficha.php?disciplina=&table=museo&table_id=805",
+      "event": false,
+      "startsOn": null,
+      "endsOn": null,
+      "options": []
+    }
+  },
+  {
+    "id": "safari",
+    "filename": "Africam Safari.jpg",
+    "author": "August Dominus",
+    "caption": "Africam Safari, fotografía de archivo de diciembre de 2022.",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Africam_Safari.jpg",
+    "card": {
+      "id": "safari",
+      "city": "puebla",
+      "desk": "family",
+      "place": "Africam Safari · Puebla",
+      "phase": "Familia y naturaleza",
+      "title": "Una escapada para conocer la fauna",
+      "desc": "Incluye recorrido safari y Zona de Aventuras. Tarifas pueden cambiar; verifica acceso y cupo.",
+      "value": "Adulto $458 MXN · niño $454 MXN",
+      "tags": [
+        "Familia",
+        "México"
+      ],
+      "provider": "Africam Safari",
+      "url": "https://africamsafari.com/preguntas-frecuentes/",
+      "event": false,
+      "startsOn": null,
+      "endsOn": null,
+      "options": []
+    }
+  },
+  {
+    "id": "luztopia",
+    "filename": "Fuente del Parque Fundidora.jpg",
+    "author": "Pequeño mar",
+    "caption": "Parque Fundidora, fotografía de 2023; no muestra el festival Luztopía.",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Fuente_del_Parque_Fundidora.jpg",
+    "card": {
+      "id": "luztopia",
+      "city": "monterrey",
+      "desk": "culture",
+      "place": "Parque Fundidora · Monterrey",
+      "phase": "Hasta el 6 de enero de 2027",
+      "title": "Luztopía: Navidad Retro",
+      "desc": "Recorrido de luces inspirado en las décadas de los 50 a los 90, del 18 de noviembre al 6 de enero.",
+      "value": "Consulta boletos por fecha",
+      "tags": [
+        "Cultura",
+        "México"
+      ],
+      "provider": "Luztopía",
+      "url": "https://www.luztopia.mx/info/",
+      "event": true,
+      "startsOn": "2026-11-18",
+      "endsOn": "2027-01-06",
+      "options": []
+    }
+  }
+]
