@@ -97,7 +97,7 @@ function learningProfile(input,rows=[],now=Date.now()){
  for(const d of decisions){
   const f=d.features||items.get(d.id)||null,at=Date.parse(d.at||'');
   const days=Number.isFinite(at)?Math.max(0,(now-at)/86400000):90;
-  const w=Number.isFinite(at)?Math.pow(.5,days/45):.5;
+  const w=Number.isFinite(at)?Math.pow(.5,days/(d.decision==='pass'?1:45)):(d.decision==='pass'?0:.5);
   addSignal(p.categories,d.category,d.decision,w);
   addSignal(p.dimensions,lifeDimension(d.category),d.decision,w);
   if(f){addSignal(p.desks,f.desk,d.decision,w);addSignal(p.types,f.type,d.decision,w);for(const t of f.topics)addSignal(p.topics,t,d.decision,w)}

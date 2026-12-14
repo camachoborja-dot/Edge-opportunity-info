@@ -154,3 +154,6 @@ dialog.edge-detail{position:fixed;inset:0;margin:0;width:100%;height:100vh;heigh
 .edge-context-button{font:inherit;color:#e6f7ec!important;font-size:10px;line-height:1.1;min-height:26px;padding:4px 7px!important;border-radius:6px!important;border:1px solid #7c9c8580!important;background:#0b171bd9!important;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}
 .edge-top .edge-progress-info{align-items:center}
 @media(max-width:350px){.edge-context-button{font-size:9px;padding:4px!important;max-width:41%}}
+
+/* EDGE Life 4.0 */
+.edge-dock .swipe-actions{grid-template-columns:1fr 1fr 1fr 1fr;gap:5px}.edge-no-photo{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 40% 20%,#24433c,#101a20 72%);color:#b1c5b5;font-size:clamp(22px,5vw,50px);letter-spacing:.18em}.edge-moment-label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#a1f0b8}.edge-related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.edge-related{position:relative;overflow:hidden;border:1px solid #37464a;border-radius:12px;padding:12px}.edge-related>img{height:110px;width:100%;object-fit:cover;border-radius:8px}.edge-related .edge-no-photo{display:none}.edge-related p{font-size:13px;color:#c6d5cd}

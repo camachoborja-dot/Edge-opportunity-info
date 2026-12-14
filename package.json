@@ -1,1 +1,11 @@
-{"name":"edge-opportunity-intelligence","version":"0.1.0","private":true,"engines":{"node":"22.x"}}
+{
+  "name": "edge-opportunity-intelligence",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "test:life": "node --test tests/edge-life-engine.test.cjs"
+  }
+}

@@ -1,0 +1,9 @@
+# EDGE Life Engine 4.0 — review branch
+Base: mvp-v0-3-database, editorial v3.8. No migrations, approvals, deployment, paid services or user data queries.
+Implemented: temporal horizons and lifecycle from dated editorial metadata (date-only is never labelled live), mixed desks, session skip, temporary negative choices (24h queue exclusion and shorter negative-affinity half-life), downward detail, upward next, related approved opportunities. Connections require shared city and nearby dates, or labelled timeless recommendation. Travel tasks depend on selected city. Unverified alternatives are research tasks, not offers.
+Images: no stock photos on non-demo records. Only HTTPS source images with attribution and explicit imageRights: "authorized" on item/editorial are rendered. A provider's public photo is not proof of rights. Legacy records without this metadata use a neutral placeholder; actual media rights must be reviewed.
+Real research examples for manual approval, reviewed Dec 13, 2026 (not staged/published by this change):
+- Backstreet Boys, April 25 2027, Estadio GNP Seguros CDMX. Banamex/fan club presale Dec 14 2026 14:00–23:00 GMT-6; general sale Dec 15 14:00. No verified price or inventory. https://www.ticketmaster.com.mx/backstreet-boys-into-the-millennium-homecoming-ciudad-de-mexico-25-04-2027/event/1400658B8A66796D
+- Carrera del Ajolote, Jan 31 2027, Parque Ecológico Xochimilco. MXN 450 through Dec 18; MXN 550 Dec 19–Jan 27; online service fee; capacity conditional; non-refundable. https://www.asdeporte.com/evento/carrera-del-ajolote-2027-x1j/inscripciones-y-precios
+Remaining: production-safe preview with test database; authorized world-scanner scheduling, more providers, verified commerce inventory, consented SSO/provider connections. Existing editorial limits and approval unchanged. No claims of live availability.
+Tests: node --test tests/edge-life-engine.test.cjs. Browser integration and deployment must be verified separately.
