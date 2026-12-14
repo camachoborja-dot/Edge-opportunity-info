@@ -18,7 +18,7 @@ const db=require('../lib/edge-db');
 module.exports=async(req,res)=>{
  if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'GET only'})}
  try{
-  const snapshot=await db.readEditorialFeed();const media=require('../lib/edge-media.cjs');res.setHeader('Cache-Control','s-maxage=30, must-revalidate');return res.status(200).json(require('../lib/edge-linked-options.cjs').apply(media.apply(snapshot,process.env.EDGE_AUTHORIZED_MEDIA_JSON),process.env.EDGE_REVIEWED_OPTIONS_JSON));
+  const snapshot=await db.readEditorialFeed();const media=require('../lib/edge-media.cjs');res.setHeader('Cache-Control','s-maxage=30, must-revalidate');return res.status(200).json(media.apply(require('../lib/edge-linked-options.cjs').apply(snapshot,process.env.EDGE_REVIEWED_OPTIONS_JSON),process.env.EDGE_AUTHORIZED_MEDIA_JSON,require('../lib/edge-photo-archive.json')));
  }catch(e){res.setHeader('Cache-Control','no-store');return res.status(503).json({error:'EDGE database temporarily unavailable'})}
 };
 module.exports.feed=feed;

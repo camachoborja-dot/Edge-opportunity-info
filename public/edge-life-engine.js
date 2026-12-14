@@ -24,7 +24,8 @@ const EdgeLife=(function lifeFactory(){
   while(rows.length){let idx=0,best=-Infinity;for(let i=0;i<Math.min(rows.length,8);i++){const x=rows[i],h=lifecycle(x,now).horizon;const score=1-i*.11+(h==="ahora"?.18:0)-recent.filter(y=>desk(y)===desk(x)).length*.65-recent.filter(y=>lifecycle(y,now).horizon===h).length*.21;if(score>best){best=score;idx=i}}add(rows.splice(idx,1)[0])}return result;
  }
  function clean(s){if(typeof s!=="string"||!/^https:\/\/[a-z0-9.-]+(?::\d+)?(?:[/?#]|$)/i.test(s))return null;if(typeof URL==="undefined")return s;try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password?u.href:null}catch{return null}}
- function sourceImage(x){const u=clean(x?.image);return u&&typeof x?.imageAttribution==="string"&&x.imageAttribution.trim()&&(x.imageRights??x.editorial?.imageRights)==="authorized"?{url:u,attribution:x.imageAttribution}:null}
+ function sourceImage(x){const u=clean(x?.image),source=clean(x?.imageSourceUrl),licenseUrl=clean(x?.imageLicenseUrl);return u&&source&&licenseUrl&&typeof x?.imageAttribution==="string"&&x.imageAttribution.trim()&&typeof x.imageCaption==="string"&&x.imageCaption.trim()&&typeof x.imageLicense==="string"&&x.imageLicense.trim()&&["provider","artist_archive","venue_archive","event_archive","product"].includes(x.imageKind)&&x.imageRights==="authorized"?{url:u,attribution:x.imageAttribution,kind:x.imageKind,caption:x.imageCaption,source,license:x.imageLicense,licenseUrl}:null}
+ function photoReady(rows){return (Array.isArray(rows)?rows:[]).filter(x=>sourceImage(x))}
  function related(root,rows,{now=Date.now(),city="any"}={}){
   const b=root?.editorial||{},c=b.contextFeatures||{},a=b.anticipationFeatures||{},f=b.interestFeatures||{};
   const start=validDate(c.startsOn)??validDate(a.milestoneOn),end=validDate(c.endsOn)??start,cities=new Set(c.cities||[]);
@@ -55,6 +56,6 @@ const EdgeLife=(function lifeFactory(){
   }
   return out;
  }
- return {validDate,activeDecisions,lifecycle,rankMix,sourceImage,related,planning,options};
+ return {validDate,activeDecisions,lifecycle,rankMix,sourceImage,related,planning,options,photoReady};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=EdgeLife;
