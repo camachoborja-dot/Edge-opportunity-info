@@ -1,17 +1,34 @@
 """Create an offline HTML preview; fail if any real image is unavailable."""
 from pathlib import Path
-import base64, hashlib, json, re, subprocess, tempfile, urllib.request, urllib.parse, shutil
+import base64, hashlib, json, re, subprocess, tempfile, urllib.request, urllib.parse, shutil, time, urllib.error, email.utils, datetime
 root=Path(__file__).resolve().parents[1]
 data=json.loads((root/'review/edge-preview-4.3.json').read_text())
 photos={}
 agent='EDGE editorial preview/4.3 (github.com/camachoborja-dot/Edge-opportunity-info)'
 with tempfile.TemporaryDirectory() as tmp:
-    for a in data['assets']:
+    for index,a in enumerate(data['assets']):
+        if index: time.sleep(10)
         filename=a['filename'].replace(' ','_')
         digest=hashlib.md5(filename.encode()).hexdigest()
         url='https://upload.wikimedia.org/wikipedia/commons/'+digest[0]+'/'+digest[:2]+'/'+urllib.parse.quote(filename)
         req=urllib.request.Request(url,headers={'User-Agent':agent})
-        with urllib.request.urlopen(req,timeout=35) as res:
+        for attempt in range(2):
+            try:
+                response=urllib.request.urlopen(req,timeout=35)
+                break
+            except urllib.error.HTTPError as err:
+                if err.code!=429 or attempt: raise
+                retry=err.headers.get('Retry-After')
+                try: delay=int(retry)
+                except (ValueError,TypeError):
+                    if retry:
+                        delay=int((email.utils.parsedate_to_datetime(retry)-datetime.datetime.now(datetime.timezone.utc)).total_seconds())+1
+                    else: delay=30
+                delay=max(30,delay)
+                if delay>90: raise RuntimeError('Source requests a longer cooldown; stop without bypassing.')
+                print('RATE LIMIT: waiting',delay,'seconds',flush=True)
+                time.sleep(delay)
+        with response as res:
             if urllib.parse.urlparse(res.geturl()).hostname not in ('upload.wikimedia.org','thumb.wikimedia.org'):
                 raise RuntimeError('Unexpected image host')
             if res.headers.get_content_type() not in ('image/jpeg','image/png'):
