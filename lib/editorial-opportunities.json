@@ -1,0 +1,455 @@
+[
+  {
+    "id": "ed-varo",
+    "category": "Access",
+    "signal": "EXPOSICIÓN · ENTRADA LIBRE",
+    "title": "Remedios Varo: Habitantes de lo insólito",
+    "value": "Domingos: entrada libre",
+    "description": "Museo de Arte Moderno, CDMX. Explora la obra de la artista y sus universos imaginarios. Martes a domingo, 10:15 a 17:45 h.",
+    "source": "INBAL",
+    "url": "https://inba.gob.mx/actividad/17243/remedios-varo-habitantes-de-lo-insolito",
+    "geo": {
+      "scope": "local",
+      "country": "MX",
+      "cityIds": [
+        "mx-cdmx"
+      ]
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-03-19",
+    "validUntil": "2027-01-31",
+    "reviewUntil": "2026-12-20",
+    "risk": "Entrada ordinaria $95 MXN; domingo gratuito. Programación sujeta a cambios.",
+    "editorial": true
+  },
+  {
+    "id": "ed-horna",
+    "category": "Access",
+    "signal": "EXPOSICIÓN · ENTRADA LIBRE",
+    "title": "Kati Horna: Lo insólito es lo cotidiano",
+    "value": "Domingos: entrada libre",
+    "description": "Museo del Palacio de Bellas Artes. Retrospectiva de fotografía. Horario publicado: martes a domingo, 10 a 18 h (consultar ficha del museo).",
+    "source": "INBAL",
+    "url": "https://inba.gob.mx/actividad/18586/kati-horna-lo-insolito-es-lo-cotidiano",
+    "geo": {
+      "scope": "local",
+      "country": "MX",
+      "cityIds": [
+        "mx-cdmx"
+      ]
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-10-22",
+    "validUntil": "2027-02-07",
+    "reviewUntil": "2026-12-20",
+    "risk": "Entrada ordinaria $95 MXN. Entrada gratuita general los domingos; otras gratuidades según credencial. Programación sujeta a cambios.",
+    "editorial": true
+  },
+  {
+    "id": "ed-tamayo",
+    "category": "Access",
+    "signal": "EXPOSICIÓN · ENTRADA LIBRE",
+    "title": "Tamayo, Nieto y Toledo: los años en París",
+    "value": "Domingos: entrada libre",
+    "description": "Museo Tamayo. Obras de tres artistas oaxaqueños y su etapa francesa. Horario publicado: martes a domingo, 10 a 18 h (consultar ficha del museo).",
+    "source": "INBAL",
+    "url": "https://inba.gob.mx/actividad/18338/tamayo-nieto-toledo-los-anos-en-paris",
+    "geo": {
+      "scope": "local",
+      "country": "MX",
+      "cityIds": [
+        "mx-cdmx"
+      ]
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-08-20",
+    "validUntil": "2027-02-14",
+    "reviewUntil": "2026-12-20",
+    "risk": "Entrada ordinaria $95 MXN. Entrada gratuita general los domingos; otras gratuidades según credencial. Programación sujeta a cambios.",
+    "editorial": true
+  },
+  {
+    "id": "ed-arquitectura",
+    "category": "Access",
+    "signal": "EXPOSICIÓN · ENTRADA LIBRE",
+    "title": "Arquitectura y cosmotécnica",
+    "value": "Domingos: entrada libre",
+    "description": "Museo Tamayo. Una lectura de la arquitectura del recinto. Horario publicado: martes a domingo, 10 a 18 h (consultar ficha del museo).",
+    "source": "INBAL",
+    "url": "https://inba.gob.mx/actividad/18337/museo-tamayo-arquitectura-y-cosmotecnica",
+    "geo": {
+      "scope": "local",
+      "country": "MX",
+      "cityIds": [
+        "mx-cdmx"
+      ]
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-07-23",
+    "validUntil": "2027-01-03",
+    "reviewUntil": "2026-12-20",
+    "risk": "Entrada ordinaria $95 MXN. Entrada gratuita general los domingos; otras gratuidades según credencial. Programación sujeta a cambios.",
+    "editorial": true
+  },
+  {
+    "id": "ed-textiles",
+    "category": "Access",
+    "signal": "EXPOSICIÓN · ENTRADA LIBRE",
+    "title": "El evento de un hilo",
+    "value": "Domingos: entrada libre",
+    "description": "Museo Tamayo. Arte contemporáneo y narrativas textiles. Horario publicado: martes a domingo, 10 a 18 h (consultar ficha del museo).",
+    "source": "INBAL",
+    "url": "https://inba.gob.mx/actividad/18548/el-evento-de-un-hilo",
+    "geo": {
+      "scope": "local",
+      "country": "MX",
+      "cityIds": [
+        "mx-cdmx"
+      ]
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-09-25",
+    "validUntil": "2027-01-03",
+    "reviewUntil": "2026-12-20",
+    "risk": "Entrada ordinaria $95 MXN. Entrada gratuita general los domingos; otras gratuidades según credencial. Programación sujeta a cambios.",
+    "editorial": true
+  },
+  {
+    "id": "ed-munal",
+    "category": "Access",
+    "signal": "EXPOSICIÓN · ENTRADA LIBRE",
+    "title": "Arte y visualidad en el México moderno",
+    "value": "Domingos: entrada libre",
+    "description": "Museo Nacional de Arte. Recorrido por el arte mexicano del siglo XX. Horario publicado: martes a domingo, 10 a 18 h (consultar ficha del museo).",
+    "source": "INBAL",
+    "url": "https://inba.gob.mx/actividad/18132/arte-y-visualidad-en-el-mexico-moderno",
+    "geo": {
+      "scope": "local",
+      "country": "MX",
+      "cityIds": [
+        "mx-cdmx"
+      ]
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-07-08",
+    "validUntil": "2027-02-14",
+    "reviewUntil": "2026-12-20",
+    "risk": "Entrada ordinaria $95 MXN. Entrada gratuita general los domingos; otras gratuidades según credencial. Programación sujeta a cambios.",
+    "editorial": true
+  },
+  {
+    "id": "ed-sancarlos",
+    "category": "Access",
+    "signal": "EXPOSICIÓN · ENTRADA LIBRE",
+    "title": "La vida de las cosas",
+    "value": "Domingos: entrada libre",
+    "description": "Museo Nacional de San Carlos. Naturalezas muertas y cultura material. Horario publicado: martes a domingo, 10 a 18 h (consultar ficha del museo).",
+    "source": "INBAL",
+    "url": "https://inba.gob.mx/actividad/18339/la-vida-de-las-cosas-naturaleza-y-cultura-material",
+    "geo": {
+      "scope": "local",
+      "country": "MX",
+      "cityIds": [
+        "mx-cdmx"
+      ]
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-07-12",
+    "validUntil": "2027-01-10",
+    "reviewUntil": "2026-12-20",
+    "risk": "Entrada ordinaria $75 MXN. Entrada gratuita general los domingos; otras gratuidades según credencial. Programación sujeta a cambios.",
+    "editorial": true
+  },
+  {
+    "id": "ed-rocha",
+    "category": "Access",
+    "signal": "EXPOSICIÓN · ENTRADA LIBRE",
+    "title": "El eterno retorno: Manuel Rocha Iturbide",
+    "value": "Domingos: entrada libre",
+    "description": "Museo de Arte Carrillo Gil. Obras que exploran el sonido, la tecnología y los materiales. Horario publicado: martes a domingo, 10 a 18 h (consultar ficha del museo).",
+    "source": "INBAL",
+    "url": "https://inba.gob.mx/actividad/18617/el-eterno-retorno-manuel-rocha-iturbide",
+    "geo": {
+      "scope": "local",
+      "country": "MX",
+      "cityIds": [
+        "mx-cdmx"
+      ]
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-10-24",
+    "validUntil": "2027-03-28",
+    "reviewUntil": "2026-12-20",
+    "risk": "Entrada ordinaria $70 MXN. Entrada gratuita general los domingos; otras gratuidades según credencial. Programación sujeta a cambios.",
+    "editorial": true
+  },
+  {
+    "id": "ed-interstellar",
+    "category": "Access",
+    "signal": "EVENTO ANUNCIADO",
+    "title": "Interstellar Live · cine concierto",
+    "value": "17 enero 2027",
+    "description": "Auditorio Nacional, CDMX · 19:00 h. Evento publicado en la plataforma oficial de venta.",
+    "source": "Ticketmaster",
+    "url": "https://www.ticketmaster.com.mx/cinema-concert-festival-interestellar-live-boletos/artist/3215308?tt_scene=anchor_view",
+    "geo": {
+      "scope": "local",
+      "country": "MX",
+      "cityIds": [
+        "mx-cdmx"
+      ]
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-12-13",
+    "validUntil": "2027-01-17",
+    "reviewUntil": "2026-12-20",
+    "risk": "Consulta precio, localidades y disponibilidad en Ticketmaster; no se ha comprobado inventario ni un descuento.",
+    "editorial": true
+  },
+  {
+    "id": "ed-posada-ixtapa",
+    "category": "Travel",
+    "signal": "PROMOCIÓN PUBLICADA",
+    "title": "Escapada a Ixtapa reservando con anticipación",
+    "value": "25% de descuento",
+    "description": "Posada Real Ixtapa. Reserva al menos 90 días antes, por tres noches o más; estancias seleccionadas de 2027.",
+    "source": "Hoteles Posada Real",
+    "url": "https://www.hoteles-posada-real.com.mx/promociones",
+    "geo": {
+      "scope": "national",
+      "country": "MX",
+      "cityIds": []
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-12-01",
+    "validUntil": "2027-12-15",
+    "reviewUntil": "2026-12-20",
+    "risk": "Solo reservas directas web, habitaciones participantes y fechas indicadas por el hotel. Confirma importe final y disponibilidad.",
+    "editorial": true
+  },
+  {
+    "id": "ed-posada-cabos",
+    "category": "Travel",
+    "signal": "PROMOCIÓN PUBLICADA",
+    "title": "Los Cabos · especial de enero con desayuno",
+    "value": "20% de descuento",
+    "description": "Posada Real Los Cabos. Reserva hasta el 15 de diciembre para estancias del 3 de enero al 28 de febrero de 2027.",
+    "source": "Hoteles Posada Real",
+    "url": "https://www.hoteles-posada-real.com.mx/promociones",
+    "geo": {
+      "scope": "national",
+      "country": "MX",
+      "cityIds": []
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-12-01",
+    "validUntil": "2026-12-15",
+    "reviewUntil": "2026-12-20",
+    "risk": "Reservas web directas en habitaciones participantes. Sujeto a disponibilidad. Confirma condiciones de la tarifa.",
+    "editorial": true
+  },
+  {
+    "id": "ed-villa-arco",
+    "category": "Travel",
+    "signal": "PROMOCIÓN PUBLICADA",
+    "title": "Villa del Arco · escapada de invierno",
+    "value": "Desde $4,584 MXN/noche",
+    "description": "Tarifa publicada V-LEVEL de solo habitación en Los Cabos. Reservaciones nuevas hasta el 15 de febrero de 2027; viaje hasta el 18 de diciembre de 2027.",
+    "source": "Villa del Arco",
+    "url": "https://villadelarco.mx/ofertas/escapada-invierno",
+    "geo": {
+      "scope": "national",
+      "country": "MX",
+      "cityIds": []
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-12-07",
+    "validUntil": "2027-02-15",
+    "reviewUntil": "2026-12-20",
+    "risk": "Precio por habitación por noche, sujeto a fecha y ocupación. Beneficios adicionales con restricciones y fechas excluidas; confirma el total antes de reservar.",
+    "editorial": true
+  },
+  {
+    "id": "ed-ulta",
+    "category": "Shopping",
+    "signal": "PROMOCIÓN PUBLICADA",
+    "title": "Ulta Beauty · cupón FIESTAULTA",
+    "value": "20% de descuento",
+    "description": "Compra online desde $1,499 MXN con el código FIESTAULTA. Vigencia del 12 al 16 de diciembre de 2026.",
+    "source": "Ulta Beauty México",
+    "url": "https://www.ulta.com.mx/terminos-condiciones",
+    "geo": {
+      "scope": "national",
+      "country": "MX",
+      "cityIds": []
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-12-12",
+    "validUntil": "2026-12-16",
+    "reviewUntil": "2026-12-20",
+    "risk": "Una redención por usuario. No aplica a perfumes, sets de perfumes, herramientas eléctricas ni determinadas marcas. Consulta exclusiones y disponibilidad.",
+    "editorial": true
+  },
+  {
+    "id": "ed-ragbone",
+    "category": "Luxury",
+    "signal": "PROMOCIÓN PUBLICADA",
+    "title": "rag & bone · Winter Sale",
+    "value": "25% de descuento",
+    "description": "Productos seleccionados en la tienda en línea mexicana; promoción del 11 al 14 de diciembre de 2026.",
+    "source": "rag & bone México",
+    "url": "https://www.rag-bone.mx/terms-rb",
+    "geo": {
+      "scope": "national",
+      "country": "MX",
+      "cityIds": []
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-12-11",
+    "validUntil": "2026-12-14",
+    "reviewUntil": "2026-12-20",
+    "risk": "Solo artículos identificados como participantes. No acumulable; sujeto a existencias.",
+    "editorial": true
+  },
+  {
+    "id": "ed-kuu",
+    "category": "Shopping",
+    "signal": "PROMOCIÓN PUBLICADA",
+    "title": "KUU · Días de Regalo",
+    "value": "10% de descuento",
+    "description": "Descuento sobre precio de lista de toda la tienda, incluido arte objeto. Aplicación automática en el carrito online.",
+    "source": "KUU",
+    "url": "https://www.kuu.mx/pages/terminos-y-condiciones-de-promociones",
+    "geo": {
+      "scope": "national",
+      "country": "MX",
+      "cityIds": []
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-12-10",
+    "validUntil": "2026-12-14",
+    "reviewUntil": "2026-12-20",
+    "risk": "Vigente hasta el 14 de diciembre de 2026, 23:59 hora del centro. Consulta disponibilidad y condiciones.",
+    "editorial": true
+  },
+  {
+    "id": "ed-ua",
+    "category": "Shopping",
+    "signal": "PROMOCIÓN PUBLICADA",
+    "title": "Under Armour · Punto Sur",
+    "value": "Hasta 60% de descuento",
+    "description": "Productos seleccionados en UA Punto Sur Guadalajara, promoción del 10 de diciembre al 7 de enero de 2027.",
+    "source": "Under Armour México",
+    "url": "https://www.underarmour.com.mx/es-mx/t/terminos-y-condiciones-ua-fh-tiendas.html",
+    "geo": {
+      "scope": "local",
+      "country": "MX",
+      "cityIds": [
+        "mx-guadalajara"
+      ]
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-12-10",
+    "validUntil": "2027-01-07",
+    "reviewUntil": "2026-12-20",
+    "risk": "Sucursal física indicada, temporadas, colores y productos participantes; hasta agotar existencias. El descuento varía por artículo.",
+    "editorial": true
+  },
+  {
+    "id": "ed-elektra",
+    "category": "Shopping",
+    "signal": "PROMOCIÓN PUBLICADA",
+    "title": "Elektra · primera compra online",
+    "value": "5% de descuento · tope $500",
+    "description": "Primera compra de contado mediante la app o web de Elektra, durante diciembre de 2026.",
+    "source": "Elektra",
+    "url": "https://www.elektra.mx/terminos-de-promociones",
+    "geo": {
+      "scope": "national",
+      "country": "MX",
+      "cityIds": []
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-12-01",
+    "validUntil": "2026-12-31",
+    "reviewUntil": "2026-12-20",
+    "risk": "Exclusiones de vendedores y categorías, incluidas motos. Descuento máximo de $500 MXN; revisa términos y condiciones.",
+    "editorial": true
+  },
+  {
+    "id": "ed-pagoni",
+    "category": "Luxury",
+    "signal": "PROMOCIÓN PUBLICADA",
+    "title": "PAGÓNI · monedero electrónico",
+    "value": "10% en monedero",
+    "description": "Compra de al menos $4,500 MXN en el sitio oficial o con asociados autorizados, hasta el 25 de diciembre.",
+    "source": "PAGÓNI",
+    "url": "https://pagoni.mx/pages/terminos-y-condiciones",
+    "geo": {
+      "scope": "national",
+      "country": "MX",
+      "cityIds": []
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-12-01",
+    "validUntil": "2026-12-25",
+    "reviewUntil": "2026-12-20",
+    "risk": "El beneficio es saldo electrónico, no descuento en efectivo. Consulta emisión, redención y condiciones en origen.",
+    "editorial": true
+  },
+  {
+    "id": "ed-dico",
+    "category": "Shopping",
+    "signal": "PROMOCIÓN PUBLICADA",
+    "title": "Muebles Dico · venta navideña",
+    "value": "3% adicional en carrito",
+    "description": "Compra en línea de artículos seleccionados del 11 al 15 de diciembre en la zona Bajío-Pacífico-Noroeste.",
+    "source": "Muebles Dico",
+    "url": "https://bajio.dico.com.mx/terminos-y-condiciones",
+    "geo": {
+      "scope": "local",
+      "country": "MX",
+      "cityIds": [
+        "mx-guadalajara",
+        "mx-aguascalientes",
+        "mx-colima",
+        "mx-leon",
+        "mx-vallarta",
+        "mx-san-luis",
+        "mx-tepic",
+        "mx-la-paz",
+        "mx-culiacan",
+        "mx-durango",
+        "mx-hermosillo",
+        "mx-mazatlan",
+        "mx-morelia",
+        "mx-zacatecas"
+      ]
+    },
+    "date": "2026-12-13",
+    "checkedAt": "2026-12-13",
+    "validFrom": "2026-12-11",
+    "validUntil": "2026-12-15",
+    "reviewUntil": "2026-12-20",
+    "risk": "Solo ciudades y productos participantes; verificar cobertura, precio final y disponibilidad. No es un descuento universal.",
+    "editorial": true
+  }
+]
