@@ -6,6 +6,7 @@
     "node": "22.x"
   },
   "scripts": {
-    "test:life": "node --test tests/edge-life-engine.test.cjs"
+    "test:life": "node --test tests/edge-life-engine.test.cjs tests/edge-world-scanner.test.cjs",
+    "scan:world": "node scripts/edge-world-scan.cjs"
   }
 }
