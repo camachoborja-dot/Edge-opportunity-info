@@ -93,7 +93,7 @@ function bindCardSwipe(feed){
   reset();if(valid){ignoreGestureClickUntil=Date.now()+350;decide(finalAxis==='horizontal'?(dx>0?'right':'left'):(dy>0?'down':'up'))}
  });
  feed.addEventListener('pointercancel',reset);
- feed.addEventListener('lostpointercapture',e=>{if(start?.id===e.pointerId)reset()});
+ feed.addEventListener('lostpointercapture',e=>{if(e.target===feed&&start?.id===e.pointerId)reset()});
  feed.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!feed.hasPointerCapture(e.pointerId))reset()});
 }
 document.addEventListener('pointerdown',()=>{ignoreGestureClickUntil=0},true);
