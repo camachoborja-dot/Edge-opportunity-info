@@ -4,6 +4,7 @@ on:
     branches:
       - feature/geolocation-personalization
     paths:
+      - 'public/index.html'
       - 'scripts/build-review-snapshot.js'
       - '.github/workflows/edge-offline-preview.yml'
 permissions:

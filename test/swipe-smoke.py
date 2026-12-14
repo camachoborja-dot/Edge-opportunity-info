@@ -72,7 +72,32 @@ async def run():
         await p.wait_for_function("document.querySelectorAll('.slide').length===14")
         assert await p.evaluate("localStorage.getItem('edge.dismissed.v1')===null")
         print('PASS 10: persistence and restoration of dismissed opportunities')
-        await p.set_viewport_size({'width':360,'height':640});assert await p.evaluate('document.documentElement.scrollWidth')<=360;assert not errors,errors;print('10 mobile swipe scenarios passed; no JS errors')
+        # Down opens the current detail instead of moving to the previous card.
+        async def vertical(direction):
+            r=await p.locator('#feed').bounding_box();x=r['x']+r['width']*.45
+            y0=r['y']+r['height']*(.23 if direction=='down' else .72)
+            y1=r['y']+r['height']*(.70 if direction=='down' else .16)
+            await c.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y0}]})
+            for i in range(1,13):
+                await c.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':y0+(y1-y0)*i/12}]});await p.wait_for_timeout(20)
+            await c.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+        await vertical('up');await p.wait_for_function("document.querySelector('#counter').textContent==='2 / 14'")
+        expected=await p.locator('.slide').nth(1).locator('h2').inner_text()
+        before=await p.evaluate("localStorage.getItem('edge.saved')")
+        await vertical('down');await p.locator('#sheet[open]').wait_for()
+        assert await p.locator('#sheet .detailtitle').inner_text()==expected
+        assert await p.locator('#counter').inner_text()=='2 / 14'
+        assert await p.evaluate("localStorage.getItem('edge.saved')")==before
+        assert await p.evaluate("localStorage.getItem('edge.dismissed.v1')===null")
+        await p.locator('#sheet [data-action=close]').click()
+        assert await p.locator('#counter').inner_text()=='2 / 14'
+        print('PASS 11: native swipe down opens current detail without saving, dismissing or returning to previous card')
+        await p.locator('[data-action=detail-current]').click();await p.locator('#sheet[open]').wait_for()
+        assert await p.locator('#sheet .detailtitle').inner_text()==expected
+        await p.locator('#sheet [data-action=close]').click()
+        await vertical('up');await p.wait_for_function("document.querySelector('#counter').textContent==='3 / 14'")
+        print('PASS 12: detail button and continued upward discovery')
+        await p.set_viewport_size({'width':360,'height':640});assert await p.evaluate('document.documentElement.scrollWidth')<=360;assert not errors,errors;print('12 mobile swipe scenarios passed; no JS errors')
         await browser.close()
 try:asyncio.run(run())
 finally:server.shutdown();server.server_close()
