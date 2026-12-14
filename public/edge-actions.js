@@ -44,10 +44,14 @@ const EdgeActions=(function actionsFactory(){
   const primary=tm?["ticket","Boletos"]:event?[ "ticket",desk==="learning"?"Inscripción":"Entradas"]:desk==="food"?["food","Menú"]:desk==="assets"?["home","Ver inmueble"]:desk==="shopping"||desk==="style"||desk==="home"?["shop","Ver producto"]:desk==="learning"?["learn","Ver curso"]:["globe","Fuente"];
   if(u)push(primary[0],primary[1],tm?"Ticketmaster":(x.source||x.provider||"Proveedor original"),u,"Consulta las condiciones");
   if(name&&event){
+   const stay=window?.stay;
+   const country=["madrid","barcelona"].includes(destination)?"España":destination==="san-francisco"?"Estados Unidos":"México";
+   const target=name+", "+country, dateQuery=stay?"&checkin="+stay.checkin+"&checkout="+stay.checkout:"";
+   const stayHint=stay?"Estancia sugerida: "+dates(stay.checkin,stay.checkout):window?"Selecciona noches dentro de "+dates(window.from,window.to):"Elige tus fechas";
+   // Hotels and apartments are optional even for local users; no price or availability claim.
+   push("bed","Hoteles","Booking.com","https://www.booking.com/searchresults.es-mx.html?ss="+enc(target)+dateQuery,stayHint);
+   push("home","Airbnb","Airbnb","https://www.airbnb.mx/s/"+enc(name.replace(/\s+/g,"-")+"--"+country.replace(/\s+/g,"-"))+"/homes?query="+enc(target)+dateQuery,stayHint);
    if(visitor){
-    const stay=window?.stay;
-    const q="https://www.booking.com/searchresults.es-mx.html?ss="+enc(name)+(stay?"&checkin="+stay.checkin+"&checkout="+stay.checkout:"");
-    push("bed","Hotel","Booking.com",q,stay?"Estancia sugerida: "+dates(stay.checkin,stay.checkout):"Selecciona fechas dentro del evento");
     const flightQuery="vuelos "+origin+" a "+name+(stay?" ida "+stay.checkin+" regreso "+stay.checkout:window?" entre "+window.from+" y "+window.to:"");
     push("plane","Vuelos","Buscar vuelos",search(flightQuery),origin+" → "+name+" · "+(window?dates(window.from,window.to):"Elige tus fechas")+" · confirma en el proveedor");
    }
