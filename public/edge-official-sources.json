@@ -1,0 +1,801 @@
+{
+  "version": "1.0",
+  "asOfLocal": "2026-12-13",
+  "timezone": "America/Mexico_City",
+  "purpose": "Public primary evidence collection; source listing does not assert a working integration",
+  "sources": [
+    {
+      "id": "auditorio",
+      "name": "Auditorio Nacional",
+      "url": "https://www.auditorio.com.mx/cartelera.html",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "cascanueces",
+      "name": "Auditorio / El Cascanueces",
+      "url": "https://www.auditorio.com.mx/cartelera/2026/enero/el-cascanueces.html",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "unam-musica",
+      "name": "Cultura UNAM / Música",
+      "url": "https://www.cultura.unam.mx/actividades/M%C3%BAsica",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "unam-carmen",
+      "name": "Cultura UNAM / Carmen",
+      "url": "https://www.cultura.unam.mx/evento/the-royal-opera-carmen",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "unam-cosi",
+      "name": "Cultura UNAM / Così fan tutte",
+      "url": "https://www.cultura.unam.mx/evento/royal-opera-cos236-fan-tutte-opera-nueva-produccion",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "unam-tosca",
+      "name": "Cultura UNAM / Tosca",
+      "url": "https://www.cultura.unam.mx/evento/the-royal-opera-tosca",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "zonamaco",
+      "name": "ZⓈONAMACO",
+      "url": "https://zsonamaco.com/boletos/",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "cartelera-cdmx",
+      "name": "Cartelera Cultural CDMX",
+      "url": "https://carteleracultural.cdmx.gob.mx/",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "fiestainn",
+      "name": "Fiesta Inn / Último viaje",
+      "url": "https://www.fiestamericanatravelty.com/fiesta-inn/ofertas/ultimo-viaje",
+      "desk": "travel",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "posadas-terms",
+      "name": "Travelty / Condiciones",
+      "url": "https://www.fiestamericanatravelty.com/tyc-ultimo-viaje",
+      "desk": "travel",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "xcaret-sale",
+      "name": "Hoteles Xcaret / Xmas Xale",
+      "url": "https://www.hotelxcaret.com/es/promociones/xmas-sale/",
+      "desk": "travel",
+      "access": "indexed_research_only",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review",
+      "accessNote": "Robots endpoint unavailable in first attempt; reviewed via indexed official page, no automated bypass."
+    },
+    {
+      "id": "krystal-sale",
+      "name": "Krystal / Winter Sale",
+      "url": "https://es.krystal-hotels.com/ofertas/winter-sale/",
+      "desk": "travel",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "villa-arco",
+      "name": "Villa del Arco / Invierno",
+      "url": "https://villadelarco.mx/ofertas/escapada-invierno",
+      "desk": "travel",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "sixflags",
+      "name": "Six Flags / Pases",
+      "url": "https://www.sixflags.com/mexico/renewals",
+      "desk": "family",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "sixflags-terms",
+      "name": "Six Flags / Condiciones",
+      "url": "https://www.sixflags.com/mexico/terminos-y-condiciones-pases-anuales",
+      "desk": "family",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "estacas-fin",
+      "name": "Las Estacas / Fin de año",
+      "url": "https://lasestacas.com/fin-de-anio/",
+      "desk": "food",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "estacas-eventos",
+      "name": "Las Estacas / Temporadas",
+      "url": "https://lasestacas.com/eventos-por-temporada/",
+      "desk": "nature",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "estacas-tlahuilli",
+      "name": "Las Estacas / Tlahuilli",
+      "url": "https://lasestacas.com/tlahuilli/",
+      "desk": "nature",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "unam-mineria",
+      "name": "UNAM Minería / Taller",
+      "url": "https://www.mineria.unam.mx/taller-practico-de-gestion-de-proyectos-TDA2-2027",
+      "desk": "learning",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "unam-digital",
+      "name": "UNAM / Transformación digital",
+      "url": "https://docencia.tic.unam.mx/wordpress/producto/diplomado-transformacion-digital/",
+      "desk": "learning",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "fad-caligrafia",
+      "name": "FAD UNAM / Caligrafía",
+      "url": "https://educacioncontinua.fad.unam.mx/caligrafia-inglesa/",
+      "desk": "hobbies",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "fad-botanico",
+      "name": "FAD UNAM / Dibujo botánico",
+      "url": "https://educacioncontinua.fad.unam.mx/principios-dibujo-botanico/",
+      "desk": "hobbies",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "papalote",
+      "name": "Papalote / Visita",
+      "url": "https://www.papalote.org.mx/tu-visita/",
+      "desk": "family",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "aeromexico",
+      "name": "Aeroméxico / Tarifas observadas",
+      "url": "https://www.aeromexico.com/es_mx/ofertas-de-vuelos-buen-fin",
+      "desk": "travel",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "volaris",
+      "name": "Volaris / Promociones",
+      "url": "https://www.volaris.com/es-mx/promociones-viajes",
+      "desk": "travel",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-a13bec212f",
+      "name": "Emoción Deportiva",
+      "url": "https://www.emociondeportiva.com/detalle-evento/rave-run-by-carrera-nocturna-2026/ciudad-de-m%C3%A9xico",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-ee60b57e85",
+      "name": "Emoción Deportiva",
+      "url": "https://www.emociondeportiva.com/detalle-evento/carrera-san-silvestre-2026/ciudad-de-m%C3%A9xico",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-63a87c519c",
+      "name": "Asdeporte",
+      "url": "https://www.asdeporte.com/evento/carrera-jugueto-n-2027-e3a/datos-del-evento",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-3e23b1c7b6",
+      "name": "Emoción Deportiva",
+      "url": "https://www.emociondeportiva.com/detalle-evento/carrera-coffee-run-2027/ciudad-de-mexico",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-40d5645ebb",
+      "name": "Asdeporte",
+      "url": "https://www.asdeporte.com/evento/xvii-carrera-del-agave-2027-024/datos-del-evento",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-b06d2939eb",
+      "name": "Asdeporte",
+      "url": "https://www.asdeporte.com/evento/aguas-abiertas-tamul-s-l-p-2027-3s3/datos-del-evento",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-318a18aaed",
+      "name": "Emoción Deportiva / Fundación UNAM",
+      "url": "https://www.emociondeportiva.com/detalle-evento/carrera-atl%C3%A9tica-fundaci%C3%B3n-unam-2027/ciudad-de-m%C3%A9xico",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-463d7143b6",
+      "name": "Emoción Deportiva",
+      "url": "https://www.emociondeportiva.com/detalle-evento/cruce-teques-2027/tequesquitengo",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-8ec745dbf2",
+      "name": "EDC México / Insomniac",
+      "url": "https://mexico.edc.com/en/tickets/",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-4df323055f",
+      "name": "EDC México / Insomniac",
+      "url": "https://www.ticketmaster.com.mx/edc-mexico-boletos/artist/1329224",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-0979100bd7",
+      "name": "Vive Latino / OCESA",
+      "url": "https://www.vivelatino.com.mx/boletos",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-476239bf9e",
+      "name": "Vive Latino / OCESA",
+      "url": "https://www.ticketmaster.com.mx/artist/1209767",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-a76b88b4f1",
+      "name": "Tecate Pa’l Norte",
+      "url": "https://www.tecatepalnorte.com/boletos",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-3b28f1014c",
+      "name": "Tecate Pa’l Norte",
+      "url": "https://www.tecatepalnorte.com/",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-8beb710a93",
+      "name": "Bahidorá",
+      "url": "https://bahidora.com/planea/boletos/",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-b7e7f3666a",
+      "name": "Bahidorá",
+      "url": "https://bahidora.com/bahidora-2027-fechas-sede-boletos-y-hospedaje/",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-03e134216f",
+      "name": "Mezcalfest",
+      "url": "https://mezcalfest.mx/",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-62dd89e5e3",
+      "name": "Ticketmaster / OCESA",
+      "url": "https://www.ticketmaster.com.mx/panteon-rococo-ciudad-de-mexico-26-12-2026/event/140064E39C485ADC",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-acec8eba5b",
+      "name": "Ticketmaster",
+      "url": "https://www.ticketmaster.com.mx/javiera-mena-20-anos-esquemas-juveniles-ciudad-de-mexico-20-12-2026/event/3D0064F0ABE643C8",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-888057b90c",
+      "name": "Ticketmaster / OCESA",
+      "url": "https://www.ticketmaster.com.mx/diplo-s-run-club-ciudad-de-mexico-10-01-2027/event/14006507BE813AC4",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-8fa3d1ce60",
+      "name": "Ticketmaster",
+      "url": "https://www.ticketmaster.com.mx/the-music-of-billy-joel-and-ciudad-de-mexico-11-01-2027/event/3D0064AEBF62B746",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-5a6118f19e",
+      "name": "OCESA / Ticketmaster",
+      "url": "https://www.ocesa.com.mx/todos-los-eventos/hayley-williams-boletos-ae1307552",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-01c950373b",
+      "name": "OCESA / Ticketmaster",
+      "url": "https://www.ticketmaster.com.mx/the-hayley-williams-show-ciudad-de-mexico-13-01-2027/event/3D0064BD97725384",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-f3a7462fa0",
+      "name": "OCESA / Ticketmaster",
+      "url": "https://www.ticketmaster.com.mx/the-hayley-williams-show-monterrey-15-01-2027/event/140064BDCF6D3A23",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-0757014633",
+      "name": "OCESA / Ticketmaster",
+      "url": "https://www.ticketmaster.com.mx/the-hayley-williams-show-zapopan-17-01-2027/event/140064BDABF697D4",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-9ef72a983c",
+      "name": "Ticketmaster",
+      "url": "https://www.ticketmaster.com.mx/carlos-sadness-boletos/artist/2254506",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-2d47c471af",
+      "name": "Ticketmaster",
+      "url": "https://www.ticketmaster.com.mx/carlos-sadness-guadalajara-29-01-2027/event/3D006524B5CF4DFB",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-c602f0e2b4",
+      "name": "Ticketmaster",
+      "url": "https://www.ticketmaster.com.mx/carlos-sadness-monterrey-30-01-2027/event/14006522BDF5B6AA",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-83755b84b2",
+      "name": "Ticketmaster",
+      "url": "https://www.ticketmaster.com.mx/carlos-sadness-ciudad-de-mexico-05-02-2027/event/3D00647587532DA4",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-e073ac58e2",
+      "name": "Superboletos / Westlife / ArenaCDMX",
+      "url": "https://www.superboletos.com/landing-evento/bWEcEgx3breClBaLa-Gy3A?direct=true",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-969d2057ae",
+      "name": "Superboletos / Westlife / ArenaCDMX",
+      "url": "https://www.arenacdmx.com/?nocache=1680808604",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-0e28b6fced",
+      "name": "Superboletos / Westlife / ArenaCDMX",
+      "url": "https://westlife.lnk.to/Website",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-79b647eb73",
+      "name": "Ticketmaster",
+      "url": "https://www.ticketmaster.com.mx/david-guetta-ciudad-de-mexico-08-05-2027/event/14006538B6C8B41D",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-e996a59178",
+      "name": "CCXP México / Ticketmaster",
+      "url": "https://www.ticketmaster.com.mx/artist/3089950",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-78e68d73db",
+      "name": "CCXP México / Ticketmaster",
+      "url": "https://www.ccxp.mx/",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-f15e88bf21",
+      "name": "Mextenis / AbiertoMexicano deTenis",
+      "url": "https://abiertomexicanodetenis.com/preguntas-frecuentes/",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-75dd249f10",
+      "name": "CirqueduSoleil / Ticketmaster",
+      "url": "https://www.ticketmaster.com.mx/cirque-du-soleil-echo-boletos/artist/4382584?language=es-mx",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-f1578df184",
+      "name": "CirqueduSoleil / Ticketmaster",
+      "url": "https://www.cirquedusoleil.com/es/mexico/ciudad-de-mexico/echo/comprar-entradas",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-d7b1d9f525",
+      "name": "ArenaCDMX",
+      "url": "https://www.arenacdmx.com/",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-a6207ac4dc",
+      "name": null,
+      "url": "https://www.emociondeportiva.com/detalle-evento/quinto-medio-marat%C3%B3n-sahuayo-2027/sahuayo",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "events-a142e0d822",
+      "name": null,
+      "url": "https://www.asdeporte.com/evento/21-edicio-n-medio-marato-n-puerto-de-veracruz-2027-o31/datos-del-evento",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "travel-d3ca6fda08",
+      "name": "Nado en río 3 o5km: tarifa de primera etapa",
+      "url": "https://lasestacas.com/nado-en-rio-3-km-y-5-km-singles-y-relevos-enero-2027/",
+      "desk": "sports",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "travel-361dd28d5c",
+      "name": "Lettering para todos en línea",
+      "url": "https://educacioncontinua.fad.unam.mx/lettering-todos/",
+      "desk": "hobbies",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "travel-7a663b1965",
+      "name": "Temporada de visita de mariposa monarca",
+      "url": "https://www.gob.mx/conanp/prensa/la-conanp-y-el-gobierno-del-estado-de-mexico-aperturan-los-santuarios-de-la-mariposa-monarca?idiom=es",
+      "desk": "nature",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "travel-8bbc1d21c8",
+      "name": "Temporada de visita de mariposa monarca",
+      "url": "https://www.gob.mx/profepa/prensa/profepa-participa-en-la-apertura-de-los-santuarios-de-la-reserva-de-la-biosfera-mariposa-monarca-en-michoacan",
+      "desk": "nature",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "travel-86263ccfd8",
+      "name": "Temporada de ballenas en Bahía de Banderas",
+      "url": "https://www.gob.mx/conanp/prensa/conanp-informa-del-inicio-de-la-temporada-de-observacion-de-ballenas-2026-2027-en-bahia-de-banderas-nayarit-y-jalisco",
+      "desk": "nature",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "travel-a6e272a998",
+      "name": "La trama del vino: experiencia sensorial",
+      "url": "https://www.escueladevino.mx/experiencias",
+      "desk": "food",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "travel-cf9814bf88",
+      "name": "Cena de Fin de Año en Barra Lupe",
+      "url": "https://barralupe.mx/cena-fin-de-ano/",
+      "desk": "food",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "travel-7a5a7998bc",
+      "name": "Cena de Fin de Año en Balcón del Zócalo",
+      "url": "https://www.opentable.com.mx/r/el-balcon-del-zocalo-ciudad-de-mexico",
+      "desk": "food",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "official-7d3fb6ef91",
+      "name": "samsung.com",
+      "url": "https://www.samsung.com/mx/offer/holiday/",
+      "desk": "shopping",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "official-c968533d59",
+      "name": "samsung.com",
+      "url": "https://www.samsung.com/mx/smartphones/galaxy-s26-ultra/buy/?modelCode=SM-S948BZKMLTM",
+      "desk": "shopping",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "official-7851a3be43",
+      "name": "ikea.com",
+      "url": "https://www.ikea.com/mx/es/offers/family-offers/",
+      "desk": "shopping",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "official-d5bd158ecf",
+      "name": "ikea.com",
+      "url": "https://www.ikea.com/mx/es/p/vihals-bufetera-blanco-90491720/",
+      "desk": "shopping",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "official-d033b08a85",
+      "name": "ikea.com",
+      "url": "https://www.ikea.com/mx/es/offers/",
+      "desk": "shopping",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "official-612c8ebcb8",
+      "name": "ikea.com",
+      "url": "https://www.ikea.com/mx/es/p/bissa-zapatero-con-3-compartimentos-blanco-10530259/",
+      "desk": "shopping",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "official-544a31b275",
+      "name": "petco.com.mx",
+      "url": "https://www.petco.com.mx/promociones",
+      "desk": "shopping",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "official-6b8f8f381a",
+      "name": "petco.com.mx",
+      "url": "https://www.petco.com.mx/App/Promocion/c/101-0-8",
+      "desk": "shopping",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "official-c155fcc535",
+      "name": "petco.com.mx",
+      "url": "https://www.petco.com.mx/tyc-promociones",
+      "desk": "shopping",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "official-48122f28a0",
+      "name": "porrua.mx",
+      "url": "https://porrua.mx/navidad-porra-envuelve-historias-descubre-mundos",
+      "desk": "shopping",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "official-a445399c9e",
+      "name": "mexico.edc.com",
+      "url": "https://mexico.edc.com/en/",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "official-67550b48a8",
+      "name": "ticketmaster.com.mx",
+      "url": "https://www.ticketmaster.com.mx/abono-general-electric-daisy-carnival-2027-mexico-19-02-2027/event/14006474B698816D",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "official-142afaedba",
+      "name": "ticketmaster.com.mx",
+      "url": "https://www.ticketmaster.com.mx/individual-general-electric-daisy-carnival-2027-mexico-19-02-2027/event/1400657381E03242",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "public_html_evidence",
+      "publication": "manual_review"
+    },
+    {
+      "id": "cartelera-cdmx-events",
+      "name": "Cartelera Cultural CDMX · agenda pública",
+      "url": "https://carteleracultural.cdmx.gob.mx/api/events",
+      "desk": "culture",
+      "access": "public",
+      "adapter": "cdmx_events_allowlist",
+      "publication": "manual_review"
+    }
+  ]
+}

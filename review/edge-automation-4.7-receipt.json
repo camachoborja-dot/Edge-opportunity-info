@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "updatedAt": "2026-12-14T04:57:51.617304+00:00",
+  "schedule": "BEGIN:VEVENT\nDTSTART:20261214T000000\nRRULE:FREQ=DAILY;BYHOUR=0,4,8,12,16,20;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+  "timezone": "America/Mexico_City",
+  "frequencyHours": 4,
+  "description": "Instrucciones de investigación y staging privado actualizadas; no publicación automática.",
+  "promptVersion": "4.7"
+}

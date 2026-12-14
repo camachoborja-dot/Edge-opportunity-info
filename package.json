@@ -6,7 +6,10 @@
     "node": "22.x"
   },
   "scripts": {
-    "test:life": "node --test tests/edge-life-engine.test.cjs tests/edge-world-scanner.test.cjs tests/edge-linked-options.test.cjs tests/edge-media-coverage.test.cjs tests/edge-actions.test.cjs",
-    "scan:world": "node scripts/edge-world-scan.cjs"
+    "test:life": "node --test tests/edge-life-engine.test.cjs tests/edge-world-scanner.test.cjs tests/edge-linked-options.test.cjs tests/edge-media-coverage.test.cjs tests/edge-actions.test.cjs tests/edge-horizons.test.cjs",
+    "scan:world": "node scripts/edge-world-scan.cjs",
+    "scan:official": "python3 scripts/edge-public-scan.py --registry public/edge-official-sources.json --output .edge-scan",
+    "scan:cdmx": "python3 scripts/edge-cdmx-events.py snapshot --output .edge-cdmx-scan/snapshot.json",
+    "test:sources": "python3 -m unittest discover -s tests -p 'test_edge_*.py'"
   }
 }

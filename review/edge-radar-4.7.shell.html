@@ -1,0 +1,42 @@
+<div class="radar-appbar">
+  <div class="radar-appbar-inner">
+    <button class="radar-wordmark" data-app-view="radar" aria-label="Ir al Radar de EDGE">EDGE<span>/</span><small>LIFE INTELLIGENCE</small></button>
+    <nav class="radar-view-tabs" aria-label="Vistas de EDGE">
+      <button data-app-view="radar" aria-pressed="true" class="active">Radar <span id="radarTabCount"></span></button>
+      <button data-app-view="swipe" aria-pressed="false">Con fotos <span>9</span></button>
+    </nav>
+  </div>
+</div>
+<section id="radarView" class="radar-view" aria-labelledby="radarTitle">
+  <div class="radar-intro">
+    <div class="radar-intro-copy">
+      <p class="radar-kicker"><span></span> RADAR DE HALLAZGOS · MÉXICO</p>
+      <h1 id="radarTitle">Lo que viene.<br><em>Lo que puedes aprovechar.</em></h1>
+      <p class="radar-lede">Elige cuándo vivirlo y revisa cuándo conviene decidir. Experiencias, escapadas y promociones, con fechas y fuente a la vista.</p>
+    </div>
+    <aside class="radar-snapshot" aria-label="Estado de esta investigación">
+      <p class="radar-eyebrow">CORTE DE INVESTIGACIÓN</p>
+      <strong id="radarSnapshotDate">13 dic 2026</strong>
+      <div class="radar-metrics"><div><b id="radarTotal">—</b><span>hallazgos</span></div><div><b id="radarHosts">—</b><span>sitios considerados</span></div></div>
+      <button id="radarCoverage">Ver cobertura y fuentes <span aria-hidden="true">↗</span></button>
+    </aside>
+  </div>
+  <div class="radar-review-note"><span class="radar-note-dot"></span><p><strong>Vista de revisión.</strong> La consulta está fechada; confirma precio final, cupo y condiciones en el proveedor. Estos hallazgos todavía no están publicados en el feed.</p></div>
+  <section class="radar-filters" aria-label="Filtrar hallazgos">
+    <div class="radar-filter-heading"><h2>¿Para cuándo es el plan?</h2><button id="radarReset">Limpiar filtros</button></div>
+    <div id="radarHorizons" class="radar-horizons" role="group" aria-label="Fecha de la experiencia"></div>
+    <div class="radar-filter-grid">
+      <label class="radar-search-label"><span>Buscar un hallazgo</span><input id="radarSearch" type="search" placeholder="Música, hotel, UNAM, naturaleza…" autocomplete="off"></label>
+      <label><span>Categoría</span><select id="radarDesk" aria-label="Categoría"><option value="all">Todas las categorías</option></select></label>
+      <label><span>Destino o alcance</span><select id="radarCity" aria-label="Destino o alcance"><option value="all">Todo México + en línea</option></select></label>
+    </div>
+    <div class="radar-filter-foot">
+      <label class="radar-switch"><input id="radarActionOnly" type="checkbox"><span class="radar-switch-track" aria-hidden="true"></span><span>Plazos en próximos <b>30 días</b></span></label>
+      <button id="radarSavedOnly" class="radar-saved-toggle" aria-pressed="false">♡ Mis elegidas <span id="radarSavedCount">0</span></button>
+    </div>
+    <p class="radar-filter-explain">La fecha del plan y el plazo de compra son distintos. Un periodo amplio puede aparecer en varios intervalos, pero cuenta como un solo hallazgo.</p>
+  </section>
+  <div class="radar-results-heading"><div><h2 id="radarResultsTitle">Todos los hallazgos</h2><p id="radarResultsCount" role="status" aria-live="polite"></p></div><span class="radar-sort-note">Una ficha por experiencia o campaña</span></div>
+  <div id="radarResults" class="radar-results"></div>
+  <footer class="radar-footer"><strong>EDGE 4.7 / Radar</strong><p>Investigación independiente. Backstreet Boys permanece en la muestra de fotos y no cuenta entre los nuevos descubrimientos. Esta versión guardada no se actualiza en segundo plano.</p><button data-app-view="swipe">Volver a las 9 tarjetas con fotografía →</button></footer>
+</section>
