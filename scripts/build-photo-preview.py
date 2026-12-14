@@ -23,11 +23,30 @@ with tempfile.TemporaryDirectory() as tmp:
         original.write_bytes(payload)
         out=Path(tmp)/(a['id']+'.jpg')
         magick=shutil.which('magick') or shutil.which('convert')
-        if not magick: raise RuntimeError('ImageMagick is required')
-        subprocess.run([magick,str(original),'-auto-orient','-resize','1100x1100>','-strip','-quality','86',str(out)],check=True,timeout=30)
-        b=out.read_bytes()
-        if not b.startswith(b'\xff\xd8') or len(b)<1000: raise RuntimeError('Invalid image bytes')
-        photos[a['id']]={**a,'image':'data:image/jpeg;base64,'+base64.b64encode(b).decode('ascii')}
+        b=payload
+        mime=res.headers.get_content_type()
+        resized=False
+        if magick:
+            subprocess.run([magick,str(original),'-auto-orient','-resize','1100x1100>','-strip','-quality','86',str(out)],check=True,timeout=30)
+            b=out.read_bytes()
+            mime='image/jpeg'
+            resized=True
+        else:
+            try:
+                from PIL import Image, ImageOps
+            except ImportError:
+                pass
+            else:
+                with Image.open(original) as im:
+                    im=ImageOps.exif_transpose(im).convert('RGB')
+                    im.thumbnail((1100,1100))
+                    im.save(out,'JPEG',quality=86)
+                b=out.read_bytes()
+                mime='image/jpeg'
+                resized=True
+        if len(b)<1000 or not (b.startswith(b'\xff\xd8') if mime=='image/jpeg' else b.startswith(b'\x89PNG\r\n\x1a\n')):
+            raise RuntimeError('Invalid image bytes')
+        photos[a['id']]={**a,'image':'data:'+mime+';base64,'+base64.b64encode(b).decode('ascii'),'resized':resized}
         print('PHOTO',a['id'],len(b),flush=True)
 assert len(photos)==6
 assert all(c['id'] in photos and all(o[3] in photos for o in c['options']) for c in data['cards'])
