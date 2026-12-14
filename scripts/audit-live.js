@@ -18,7 +18,7 @@ async function main(){
   const errors=[];
   const found=new Set();
   for(const x of data.items){
-   if(found.has(x.id))errors.push('duplicate ID');
+   if(x.demo)errors.push('fictional item');if(found.has(x.id))errors.push('duplicate ID');
    found.add(x.id);ids.add(x.id);
    if(city&&x.geo?.scope==='local'&&!x.geo.cityIds.includes(city))errors.push('wrong city');
    if(city&&x.geo?.scope==='unknown')errors.push('unknown coverage in personalized feed');

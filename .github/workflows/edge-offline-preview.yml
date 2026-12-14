@@ -5,6 +5,9 @@ on:
       - feature/geolocation-personalization
     paths:
       - 'public/index.html'
+      - 'public/edge-content.js'
+      - 'lib/**'
+      - 'api/feed.js'
       - 'scripts/build-review-snapshot.js'
       - '.github/workflows/edge-offline-preview.yml'
 permissions:
