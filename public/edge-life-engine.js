@@ -46,6 +46,15 @@ const EdgeLife=(function lifeFactory(){
   if(f.desk==="sports"&&(p.key==="today"||p.horizon==="pronto"))add("Ver el partido",["Consultar transmisión oficial y establecimientos que confirmen el evento"]);
   return out;
  }
- return {validDate,activeDecisions,lifecycle,rankMix,sourceImage,related,planning};
+ function options(root,{city="any",now=Date.now()}={}){
+  const seen=new Set(),out=[];
+  for(const x of Array.isArray(root?.linkedOptions)?root.linkedOptions:[]){
+   if(!x?.id||seen.has(x.id)||!clean(x.url)||!clean(x.evidenceUrl)||!(Date.parse(x.expiresAt)>now)||Date.parse(x.checkedAt)>now||(x.closesAt&&Date.parse(x.closesAt)<=now))continue;
+   if(x.audience==="visitor"&&(city==="any"||city===x.city)||x.audience==="local"&&city!==x.city)continue;
+   seen.add(x.id);out.push({...x,status:x.opensAt&&Date.parse(x.opensAt)>now?"upcoming":"published"});
+  }
+  return out;
+ }
+ return {validDate,activeDecisions,lifecycle,rankMix,sourceImage,related,planning,options};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=EdgeLife;
