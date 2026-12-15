@@ -123,8 +123,23 @@ function editorial(){
    el.append(ctrl);list.append(el)
   }
  };
+
+ const bulkStatus=node('p',null,'sub');
+ const bulkEligible=()=>m.candidates.filter(x=>{
+  const checked=Date.parse(x.sourceCheckedAt),now=Date.now(),deadline=x.item?.deadlineDate;
+  const validDeadline=!deadline||(/^\d{4}-\d{2}-\d{2}$/.test(deadline)&&deadline>=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City'}).format(new Date()));
+  return x.state==='pending'&&Number.isFinite(checked)&&checked<=now&&now-checked<=86400000&&validDeadline&&!!safeLink(x.item?.url)&&typeof x.evidence==='string'&&x.evidence.trim().length>=20;
+ });
+ const bulk=btn('Revisar y aprobar lote',()=>{
+  const rows=bulkEligible();
+  if(!rows.length){bulkStatus.textContent='No hay candidatos elegibles para revisión de lote.';return}
+  ask('editorial_bulk_approve',{rows:rows.map(x=>({id:x.id,revision:x.revision}))},'Aprobar lote de '+rows.length+' candidatos','Confirma únicamente si has comprobado TODAS las fuentes, condiciones, vigencia y relevancia de las fichas enumeradas. La elegibilidad técnica no sustituye la curaduría.');
+  $('confirmDescription').append(document.createElement('br'),document.createTextNode(rows.map(x=>x.brief?.headline||x.item?.title||x.id).join(' · ')));
+ },'primary');
+ bulk.disabled=busy||!bulkEligible().length;
+ bulkStatus.textContent=bulkEligible().length+' candidatos técnicamente elegibles para revisión de lote; no implica verificación de contenido.';
  q.oninput=draw;filter.onchange=draw;draw();
- return [...(throughput?[panel('EDGE 50 · Producción diaria',node('p','Fecha de corte: '+volume.date+' (CDMX). '+(volume.targetMet?'Meta alcanzada.':'Meta aún no alcanzada. Los resultados dependen de evidencia y aprobación editorial.'),'sub'),throughput)]:[]),panel('Estado editorial',stats,node('p','La selección pública solo contiene fichas aprobadas y vigentes. Los candidatos, evidencias privadas y decisiones se mantienen detrás de la autenticación administrativa con segundo factor.','notice')),panel('Cola de revisión',append(node('div',null,'actions'),q,filter),list),editor]
+ return [...(throughput?[panel('EDGE 50 · Producción diaria',node('p','Fecha de corte: '+volume.date+' (CDMX). '+(volume.targetMet?'Meta alcanzada.':'Meta aún no alcanzada. Los resultados dependen de evidencia y aprobación editorial.'),'sub'),throughput)]:[]),panel('Estado editorial',stats,node('p','La selección pública solo contiene fichas aprobadas y vigentes. Los candidatos, evidencias privadas y decisiones se mantienen detrás de la autenticación administrativa con segundo factor.','notice')),panel('Cola de revisión',append(node('div',null,'actions'),q,filter,bulk),bulkStatus,list),editor]
 }
 
 function audit(){return [panel('Trazabilidad de operaciones',node('p','Últimas '+model.limits.audit+' acciones administrativas.','sub'),table(['Fecha','Acción','Objeto','Motivo','Administrador'],model.audit.map(a=>[date(a.at),a.action,a.target,a.detail?.reason||'—',a.actor|| (a.detail?.actorKind==='trusted_db_operator'?'Operador de base de datos':'—')])))]}
@@ -136,9 +151,17 @@ $('enroll').onclick=async()=>{if(busy)return;busy=true;const e=epoch;try{const d
 $('loadFactors').onclick=async()=>{if(busy)return;busy=true;try{await factors()}catch(e){msg(e.message)}finally{busy=false}};
 $('cancelSetup').onclick=async()=>{if(busy||!newFactor)return;busy=true;try{await EdgeAccount.call('admin_mfa_cancel',{factorId:newFactor});newFactor=null;$('secret').textContent='';show('setup',false);await factors()}catch(e){msg(e.message)}finally{busy=false}};
 $('mfaForm').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{await EdgeAccount.call('admin_mfa_verify',{factorId:$('factor').value,code:$('code').value});$('secret').textContent='';newFactor=null;show('setup',false)}catch(e){msg(e.message);return}finally{$('code').value='';busy=false}await refresh()};
-function ask(operation,payload,title,desc){if(!authorized||busy)return;pending={operation,payload};$('confirmTitle').textContent=title;$('confirmDescription').textContent=desc;$('reason').value='';$('confirmCheck').checked=false;$('days').value='7';show('daysRow',operation==='pilot_access');$('sourceVerified').checked=false;show('sourceVerifiedRow',operation==='editorial_approve');$('confirmMessage').textContent='';$('confirmDialog').showModal()}
+function ask(operation,payload,title,desc){if(!authorized||busy)return;pending={operation,payload};$('confirmTitle').textContent=title;$('confirmDescription').textContent=desc;$('reason').value='';$('confirmCheck').checked=false;$('days').value='7';show('daysRow',operation==='pilot_access');$('sourceVerified').checked=false;show('sourceVerifiedRow',operation==='editorial_approve'||operation==='editorial_bulk_approve');$('confirmMessage').textContent='';$('confirmDialog').showModal()}
 $('confirmCancel').onclick=()=>{if(!busy){pending=null;$('confirmDialog').close()}};
-$('confirmForm').onsubmit=async e=>{e.preventDefault();if(busy||!pending||!$('confirmCheck').checked)return;const reason=$('reason').value.trim();if(reason.length<3)return;const p={...pending.payload,reason,confirm:true};if(pending.operation==='editorial_approve'){if(!$('sourceVerified').checked){$('confirmMessage').textContent='Confirma la comprobación de la fuente original.';return}p.sourceConfirmed=true}if(pending.operation==='pilot_access'){p.days=Number($('days').value);if(!Number.isInteger(p.days)||p.days<1||p.days>30)return}busy=true;$('confirmSubmit').disabled=true;const currentEpoch=epoch;try{const d=await EdgeAccount.call('admin_change',{operation:pending.operation,payload:p});if(currentEpoch!==epoch)return;model=d.dashboard;$('confirmDialog').close();pending=null;msg('Operación registrada en auditoría.')}catch(err){$('confirmMessage').textContent=err.message;if(err.status===401||err.status===403){clearPrivate();show('gate',true);msg('La sesión administrativa ya no es válida.')}}finally{busy=false;$('confirmSubmit').disabled=false;render()}};
+$('confirmForm').onsubmit=async e=>{e.preventDefault();if(busy||!pending||!$('confirmCheck').checked)return;const reason=$('reason').value.trim();if(reason.length<3)return;const p={...pending.payload,reason,confirm:true};if(pending.operation==='editorial_approve'||pending.operation==='editorial_bulk_approve'){if(!$('sourceVerified').checked){$('confirmMessage').textContent='Confirma la comprobación de la fuente original.';return}p.sourceConfirmed=true}if(pending.operation==='pilot_access'){p.days=Number($('days').value);if(!Number.isInteger(p.days)||p.days<1||p.days>30)return}busy=true;$('confirmSubmit').disabled=true;const currentEpoch=epoch;try{if(pending.operation==='editorial_bulk_approve'){
+ const rows=p.rows;let approved=0,failed=0;
+ for(const row of rows){
+  if(currentEpoch!==epoch||!authorized)return;
+  try{const d=await EdgeAccount.call('admin_change',{operation:'editorial_approve',payload:{...row,reason,confirm:true,sourceConfirmed:true}});if(currentEpoch!==epoch)return;model=d.dashboard;approved++;}catch(err){failed++;if(err.status===401||err.status===403)throw err;}
+  $('confirmMessage').textContent='Aprobadas: '+approved+' · Errores: '+failed+' · Total: '+rows.length;
+ }
+ $('confirmDialog').close();pending=null;msg('Lote finalizado: '+approved+' aprobadas, '+failed+' errores. Revisa la cola y auditoría.');return;
+ }const d=await EdgeAccount.call('admin_change',{operation:pending.operation,payload:p});if(currentEpoch!==epoch)return;model=d.dashboard;$('confirmDialog').close();pending=null;msg('Operación registrada en auditoría.')}catch(err){$('confirmMessage').textContent=err.message;if(err.status===401||err.status===403){clearPrivate();show('gate',true);msg('La sesión administrativa ya no es válida.')}}finally{busy=false;$('confirmSubmit').disabled=false;render()}};
 $('refresh').onclick=refresh;
 window.addEventListener('pagehide',clearPrivate);window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearPrivate()}else if(!busy)refresh()});
 refresh();
