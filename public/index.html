@@ -111,10 +111,16 @@ const app=document.querySelector('#app'),modal=document.querySelector('#modal');
 const photo=x=>'https://images.unsplash.com/'+(imgs[x]||imgs.Global)+'?auto=format&fit=crop&w=800&q=78';
 const all=()=>[...state.live,...demo];
 const match=EdgeCore.matches;
-function photoLabel(x){const m=EdgeLife.sourceImage(x);return x.demo?'IMAGEN ILUSTRATIVA':!m?'EDGE LIFE':m.kind==='provider'?'FOTO DEL PROVEEDOR':m.kind==='product'?'FOTO DEL PRODUCTO':'FOTO REAL DE ARCHIVO'}
+function photoLabel(x){const m=EdgeLife.sourceImage(x);return x.demo?'IMAGEN ILUSTRATIVA':!m?'EDGE LIFE':m.caption.startsWith('Foto ilustrativa')?'FOTO ILUSTRATIVA':m.kind==='provider'?'FOTO DEL PROVEEDOR':m.kind==='product'?'FOTO DEL PRODUCTO':'FOTO REAL DE ARCHIVO'}
 function photoCredit(x){const m=EdgeLife.sourceImage(x);return m?'<div class="edge-photo-credit">'+esc(m.caption)+' · '+esc(m.attribution)+' · <a href="'+esc(m.source)+'" target="_blank" rel="noopener noreferrer">Origen</a> · <a href="'+esc(m.licenseUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(m.license)+'</a> · recorte de visualización</div>':''}
 function optionPhoto(x){return '<div class="cover edge-option-cover">'+visual(x)+'<span class="image-label">'+esc(photoLabel(x))+'</span></div>'+photoCredit(x)}
-function visual(x){if(!x.demo){const m=EdgeLife.sourceImage(x);return m?'<img loading="lazy" alt="'+esc(m.caption)+'" src="'+esc(m.url)+'" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">':'<div class="edge-no-photo"><span>'+esc(x.source||x.category)+'</span></div>';} return '<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="170" fill="#263b34"/><path d="M0 160L400 15M0 140L400 -5M0 180L400 35" stroke="#b9d9c8" stroke-opacity=".1" stroke-width="1"/><g fill="none" stroke="#a9d8ba" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">'+(art[x.category]||art.Global)+'</g></svg><img loading="lazy" alt="'+(safeUrl(x.image)?'Imagen de la fuente':'Imagen editorial de referencia; no representa un anuncio')+'" src="'+esc(safeUrl(x.image)||photo(x.category))+'" onerror="this.style.display=\'none\'">'}
+function retryEdgePhoto(el){
+ const file=el.dataset.commons;
+ if(!file || !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^?#]+$/i.test(file))return;
+ el.onerror=null;
+ el.src=file.replace('/wiki/File:','/wiki/Special:FilePath/');
+}
+function visual(x){if(!x.demo){const m=EdgeLife.sourceImage(x);return m?'<img loading="lazy" alt="'+esc(m.caption)+'" src="'+esc(m.url)+'" referrerpolicy="no-referrer" data-commons="'+esc(m.source)+'" onerror="retryEdgePhoto(this)">':'<div class="edge-no-photo"><span>'+esc(x.source||x.category)+'</span></div>';} return '<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="170" fill="#263b34"/><path d="M0 160L400 15M0 140L400 -5M0 180L400 35" stroke="#b9d9c8" stroke-opacity=".1" stroke-width="1"/><g fill="none" stroke="#a9d8ba" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">'+(art[x.category]||art.Global)+'</g></svg><img loading="lazy" alt="'+(safeUrl(x.image)?'Imagen de la fuente':'Imagen editorial de referencia; no representa un anuncio')+'" src="'+esc(safeUrl(x.image)||photo(x.category))+'" onerror="this.style.display=\'none\'">'}
 function navs(){
  const active=['saved','interests'].includes(state.view)?'interests':state.view==='radar'?'radar':state.view==='member'?'account':'swipe';
  const bottom=document.getElementById('bottom');bottom.setAttribute('aria-label','Navegación principal');
