@@ -179,3 +179,59 @@ dialog.edge-detail{position:fixed;inset:0;margin:0;width:100%;height:100vh;heigh
 .edge-stage .cover.edge-cover .image-label{top:calc(env(safe-area-inset-top,0px) + 188px)}
 .edge-stage .edge-empty{padding-top:200px}
 @media(max-height:680px){.edge-horizons{padding-top:6px}.edge-horizons button{font-size:10px;padding:5px 8px;min-height:28px}.edge-action-filter button{min-height:25px}.edge-stage .cover.edge-cover .image-label{top:calc(env(safe-area-inset-top,0px) + 170px)}}
+
+/* Discover: reserve space for controls even when browser chrome reduces the viewport. */
+@media (max-width: 900px), (max-height: 830px) {
+ body.edge-immersive .main{display:flex;flex-direction:column}
+ body.edge-immersive #app{flex:1;min-height:0}
+ body.edge-immersive #accountnotice{position:static;transform:none;width:100%;max-width:none;padding:4px 10px;border:0;border-radius:0}
+ .edge-stage{display:grid;grid-template: auto minmax(0,1fr) auto / minmax(0,1fr);background:#090f12}
+ .edge-stage .edge-top{position:relative;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding:calc(6px + env(safe-area-inset-top,0px)) 14px 7px}
+ .edge-topline,.edge-progress{grid-column:1/-1}
+ .edge-top .edge-progress{margin:0;gap:2px}
+ .edge-top .edge-menu-panel{max-height:70dvh;overflow:auto}
+ .edge-top .edge-horizons{padding:0;scrollbar-width:none}
+ .edge-top .edge-action-filter button{width:72px;white-space:normal;line-height:1.1;font-size:0;padding:2px}
+ .edge-action-filter button:after{content:"Plazos 30 d";font-size:11px}
+ .edge-top .edge-horizons button{font-size:11px;min-height:32px}
+ .edge-stage .swipe-card,.edge-stage .edge-empty{grid-row:2;position:relative;inset:auto;min-height:0;padding:0}
+ .edge-stage .edge-empty{overflow:auto;padding:14px;justify-content:safe center}
+ .edge-stage .swipe-card{display:grid;grid-template: minmax(0,1fr) auto / minmax(0,1fr);background:#090f12;container-type:size}
+ .edge-stage .cover.edge-cover{grid-row:1;position:relative;min-height:0;overflow:hidden}
+ .edge-stage .cover.edge-cover img{object-position:center}
+ .edge-stage .cover.edge-cover:after{background:linear-gradient(transparent 74%,#090f12)}
+ .edge-stage .cover.edge-cover .image-label{top:10px;left:14px}
+ .edge-stage .edge-content{position:relative;grid-row:2;inset:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 8px;padding:6px 16px;width:100%;margin:auto}
+ .edge-stage .edge-content>*{grid-column:1/-1;min-width:0}
+ .edge-stage .edge-content :is(.edge-eyebrow,.edge-moment-label,.edge-context,.edge-insight),
+ .edge-stage .edge-source span:nth-child(2),.edge-stage .edge-action-grid.compact>:not(.edge-detail-open),
+ .edge-stage .edge-dock-hint{display:none}
+ .edge-stage .edge-time-info{margin:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#bad4ca}
+ .edge-stage .edge-time-info span{padding:0;border:0;background:none;margin-right:6px}
+ .edge-stage .edge-content h1{font-size:clamp(20px,5.8vw,29px);line-height:1.1;letter-spacing:-.65px;-webkit-line-clamp:3;text-wrap:pretty}
+ .edge-stage .edge-content .edge-amount{font-size:16px;line-height:1.2;letter-spacing:-.2px;font-weight:650}
+ .edge-stage .edge-content .edge-source{grid-column:1;flex-wrap:nowrap;font-size:12px}
+ .edge-stage .edge-source span:first-child{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .edge-stage .edge-source a{flex:none}
+ .edge-stage .edge-action-grid.compact{grid-column:2;display:flex;margin:0}
+ .edge-stage .compact .edge-detail-open{flex-direction:row;gap:6px;font-size:12px;min-height:38px;padding:6px 12px;border-radius:22px}
+ .edge-detail-open b:after{content:" opciones"}
+ .edge-stage .edge-dock{position:relative;grid-row:3;height:auto;padding:6px 10px 8px;background:#090f12}
+ .edge-stage .edge-dock .swipe-action{min-height:44px}
+ .edge-stage .edge-dock .swipe-action .circle{width:42px;height:42px;font-size:24px}
+ @container (height < 380px){
+  .edge-stage .edge-content h1{-webkit-line-clamp:2;font-size:20px}
+  .edge-stage .edge-content .edge-amount{font-size:14px}
+ }
+ @container (height < 265px){
+  .edge-stage .edge-content .edge-time-info,.edge-stage .edge-content .edge-amount{display:none}
+ }
+}
+@media(max-height:540px){
+ .edge-top .edge-progress,.edge-stage .swipe-action span+span{display:none}
+ .edge-stage .swipe-card{grid-template:100% / 34% minmax(0,1fr)}
+ .edge-stage .edge-content{grid-row:1;grid-column:2;padding:4px 8px;gap:4px}
+ .edge-stage .edge-dock{padding:2px}
+ .edge-stage .edge-dock .swipe-action .circle{width:34px;height:34px}
+ .edge-stage .edge-detail-open b:after{content:none}
+}
