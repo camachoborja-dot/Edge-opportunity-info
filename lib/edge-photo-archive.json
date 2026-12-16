@@ -97,5 +97,905 @@
     "rights": "authorized",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Museo_Amparo_Terraza.jpg",
+    "kind": "venue_archive",
+    "caption": "Archivo del lugar · Terraza del Museo Amparo.",
+    "attribution": "MuseoAmparo",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Museo_Amparo_Terraza.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://museoamparo.com/index.php/actividades/detalle/3545/tradicional-posada-2026"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Festival_Crowd.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Público en un festival.",
+    "attribution": "Amdadphoto",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Festival_Crowd.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://bahidora.com/bahidora-2027-fechas-sede-boletos-y-hospedaje/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Nutcracker_ballet.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Ballet El Cascanueces.",
+    "attribution": "RickDikeman",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Nutcracker_ballet.jpg",
+    "rights": "authorized",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://agendacultural.bajacalifornia.gob.mx/evento/detalle/790"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Cinema_theatre.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Sala de cine.",
+    "attribution": "Ch Maheswara Raju",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Cinema_theatre.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://cinemex.com/proximamente/4651/Ultimo-turno"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Gallery_interior.JPG",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Interior de una galería.",
+    "attribution": "Tourbillon",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Gallery_interior.JPG",
+    "rights": "authorized",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://sic.cultura.gob.mx/ficha.php?table=galeria&table_id=1907",
+    "desks": [
+      "culture"
+    ]
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Gallery_interior.JPG",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Interior de una galería.",
+    "attribution": "Tourbillon",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Gallery_interior.JPG",
+    "rights": "authorized",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://queretaro.travel/eventos/homo-sacrum/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Army_and_Air_Force_Museum.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Museo del Ejército y Fuerza Aérea.",
+    "attribution": "Manuel Ortiz Hernández",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Army_and_Air_Force_Museum.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://sic.cultura.gob.mx/ficha.php?table=museo&table_id=1476"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/23/Jard%C3%ADn_en_el_museo_Franz_Mayer.jpg",
+    "kind": "venue_archive",
+    "caption": "Archivo del lugar · Jardín del Museo Franz Mayer.",
+    "attribution": "Pats1708",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Jard%C3%ADn_en_el_museo_Franz_Mayer.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://boletos.franzmayer.org.mx/es/tickets/navifranz-859726"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Orchestre_symphonique_(dessus).jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Orquesta sinfónica.",
+    "attribution": "Antoine Montulé",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Orchestre_symphonique_(dessus).jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://festivalpaaxgnp.com/paax-gnp-es/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Actores_de_una_Pastorela_Musical.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Pastorela musical.",
+    "attribution": "Iordi Requena",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Actores_de_una_Pastorela_Musical.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://queretaro.travel/eventos/pastorela-digital/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Parque_Fundidora.jpg",
+    "kind": "venue_archive",
+    "caption": "Archivo del lugar · Parque Fundidora.",
+    "attribution": "Robert Valencia (bertobox)",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Parque_Fundidora.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "sourceUrl": "https://www.tecatepalnorte.com/boletos"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/71/Acuario_Inbursa_001.jpg",
+    "kind": "venue_archive",
+    "caption": "Archivo del lugar · Acuario Inbursa.",
+    "attribution": "Baezadany",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Acuario_Inbursa_001.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://www.acuarioinbursa.com.mx/pases/pase-general"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/38/Hornos_en_Parque_Fundidora_3.jpg",
+    "kind": "venue_archive",
+    "caption": "Archivo del lugar · Hornos del Parque Fundidora.",
+    "attribution": "Pequeño mar",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Hornos_en_Parque_Fundidora_3.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://www.horno3.org/visitanos"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ae/JIRAFA.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Jirafa en un parque zoológico.",
+    "attribution": "Flow3rponck",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:JIRAFA.jpg",
+    "rights": "authorized",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://zoomorelia.michoacan.gob.mx/costos/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Comida_gourmet_M%C3%A9xicana.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Cocina mexicana.",
+    "attribution": "TitaMey53",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Comida_gourmet_M%C3%A9xicana.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://alcalde.com.mx/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/26/Brunch_with_eggs_Benedict,_salad_and_drinks.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Brunch con huevos benedictinos.",
+    "attribution": "ViiirgiNiAaaa",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Brunch_with_eggs_Benedict,_salad_and_drinks.jpg",
+    "rights": "authorized",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://www.rosasandxocolate.com/restaurant/es"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/49/A_person_holds_a_cup_of_cappuccino_featuring_intricate_latte_art,_sitting_at_a_caf%C3%A9_table.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Café de especialidad.",
+    "attribution": "Shixart1985",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:A_person_holds_a_cup_of_cappuccino_featuring_intricate_latte_art,_sitting_at_a_caf%C3%A9_table.jpg",
+    "rights": "authorized",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "sourceUrl": "https://alerecafe.com/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Cafe_and_book.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Café y lectura.",
+    "attribution": "Chiigsss2005",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Cafe_and_book.jpg",
+    "rights": "authorized",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://tiendaenlinea.profetica.com.mx/especial/horarios/29/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Comida_Mexicana.JPG",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Comida mexicana.",
+    "attribution": "Victorcinco523",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Comida_Mexicana.JPG",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://casafueradecasa.com/",
+    "desks": [
+      "food"
+    ]
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/11/Pozole_Rojo_Mexicano.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Pozole rojo.",
+    "attribution": "Lmartinez21",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Pozole_Rojo_Mexicano.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://www.potzollcalli.com/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/40/Chilaquiles_verdes.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Chilaquiles verdes.",
+    "attribution": "Wotancito",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Chilaquiles_verdes.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://www.hotelhercules.com/restaurantes/jardin-hercules"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Table_set_for_dinner_in_a_restaurant.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Mesa para cenar.",
+    "attribution": "Shixart1985",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Table_set_for_dinner_in_a_restaurant.jpg",
+    "rights": "authorized",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "sourceUrl": "https://www.restauranteavemaria.com/cena2026"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d0/PARISIAN_BREAKFAST.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Desayuno con café.",
+    "attribution": "Nancy Wong",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:PARISIAN_BREAKFAST.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://emileta.com/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/The_Original_Orrery.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Modelo mecánico del sistema solar.",
+    "attribution": "Kinkreet",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:The_Original_Orrery.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://www.lego.com/es-mx/product/solar-system-planets-in-orbit-42254"
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Board_games.jpg/960px-Board_games.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Juegos de mesa.",
+    "attribution": "K2Prince",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Board_games.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://alfaydelta.com/",
+    "desks": [
+      "family"
+    ]
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Bookstore_shelves.jpg/960px-Bookstore_shelves.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Estantes de librería.",
+    "attribution": "Punker1999",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Bookstore_shelves.jpg",
+    "rights": "authorized",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://sic.cultura.gob.mx/ficha.php?table=libreria&table_id=1484"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Throwing_clay_on_a_pottery_wheel.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Cerámica al torno.",
+    "attribution": "Drbones1950",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Throwing_clay_on_a_pottery_wheel.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://sofiachaveztapia.com/pages/clases-de-ceramica-en-guadalajara",
+    "desks": [
+      "hobbies"
+    ]
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/91/Cocolate_mexicano.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Chocolate mexicano.",
+    "attribution": "SylowX",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Cocolate_mexicano.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://choco-storymexico.com/uxmal"
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Artesanias_de_Mu%C3%B1equitas_Queretanas.jpg/960px-Artesanias_de_Mu%C3%B1equitas_Queretanas.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Artesanías queretanas.",
+    "attribution": "Emiliongo007",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Artesanias_de_Mu%C3%B1equitas_Queretanas.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://sic.cultura.gob.mx/ficha.php?table=casa_artesania&table_id=27"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Camera_photography.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Fotografía.",
+    "attribution": "Shalini krishnan",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Camera_photography.jpg",
+    "rights": "authorized",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://www.open.edu/openlearn/society-politics-law/sociology/reading-visual-images/content-section-0"
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Flowers_in_Botanical_Garden.jpg/960px-Flowers_in_Botanical_Garden.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Flores de jardín botánico.",
+    "attribution": "دانية دروبي",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Flowers_in_Botanical_Garden.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://educacioncontinua.fad.unam.mx/principios-dibujo-botanico/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/22/DSLR_Camera_with_Lens_on_a_Tripod_head.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Cámara réflex.",
+    "attribution": "James Niland",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:DSLR_Camera_with_Lens_on_a_Tripod_head.jpg",
+    "rights": "authorized",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "sourceUrl": "https://www.domestika.org/es/courses/69-introduccion-a-la-fotografia-digital"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/44/Film_production.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Producción audiovisual.",
+    "attribution": "Yemi festus",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Film_production.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://cenart.gob.mx/eventos/formacion-diplomado-en-narrativas-transmedia-2027/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cb/The_Blue_Marble_(remastered).jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · La Tierra vista desde el espacio.",
+    "attribution": "NASA · Apollo 17",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:The_Blue_Marble_(remastered).jpg",
+    "rights": "authorized",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:The_Blue_Marble_(remastered).jpg",
+    "sourceUrl": "https://canal.ugr.es/noticia/mooc-origenes-tierra-vida-abiertaugr-ceprud/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/18/Architecture_Modeling.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Maqueta de arquitectura.",
+    "attribution": "Justin Horstmann",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Architecture_Modeling.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://www.edx.org/learn/design/delft-university-of-technology-introduction-to-ai-in-architectural-design"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Woman_writing_on_a_notebook_with_a_pen.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Escritura a mano.",
+    "attribution": "Kristin Hardwick",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Woman_writing_on_a_notebook_with_a_pen.jpg",
+    "rights": "authorized",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://educacioncontinua.fad.unam.mx/idea-al-texto/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/53/Paintbrush_and_palette.JPG",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Pincel y paleta.",
+    "attribution": "Sebastian Grünwald",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Paintbrush_and_palette.JPG",
+    "rights": "authorized",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.cultura.ugto.mx/talleresartisticos/inscripciones"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/80/Flying_over_Mexico_City,_Mountains,_airplane,_water.JPG",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Vuelo sobre Ciudad de México.",
+    "attribution": "Snapdragon66",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Flying_over_Mexico_City,_Mountains,_airplane,_water.JPG",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://www.gob.mx/sectur/articulos/nuevas-rutas-aereas-fortalecen-la-conectividad-turistica-entre-mexico-y-estados-unidos",
+    "desks": [
+      "travel"
+    ]
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Coins_of_Mexico.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Monedas mexicanas.",
+    "attribution": "Aurelio Sandoval",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Coins_of_Mexico.jpg",
+    "rights": "authorized",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://www.open.edu/openlearn/mod/oucontent/view.php?id=69124&section=",
+    "desks": [
+      "money"
+    ]
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/IMAGEN_CHIPINQUE.jpg/960px-IMAGEN_CHIPINQUE.jpg",
+    "kind": "venue_archive",
+    "caption": "Archivo del lugar · Reserva Natural Chipinque.",
+    "attribution": "ArturoSebastianGonzalez",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:IMAGEN_CHIPINQUE.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://www.chipinque.org.mx/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Cycling_Bike_at_Night.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Ciclismo nocturno.",
+    "attribution": "epSos.de",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Cycling_Bike_at_Night.jpg",
+    "rights": "authorized",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "sourceUrl": "https://visitmerida.mx/que-hacer/que-hacer/c817"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/af/Campfire_in_forest.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Fogata en el bosque.",
+    "attribution": "Crusier",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Campfire_in_forest.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://lasestacas.com/producto/tlahuilli/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/95/Garden_with_pond_and_different_plants.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Jardín con estanque.",
+    "attribution": "Michael Short",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Garden_with_pond_and_different_plants.jpg",
+    "rights": "authorized",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://simpatt.tijuana.gob.mx/parquemorelos"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/70/Cat_and_dog.JPG",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Perro y gato.",
+    "attribution": "Arantz",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Cat_and_dog.JPG",
+    "rights": "authorized",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://petco.com.mx/promociones",
+    "desks": [
+      "pets"
+    ]
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/70/Cat_and_dog.JPG",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Perro y gato.",
+    "attribution": "Arantz",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Cat_and_dog.JPG",
+    "rights": "authorized",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://www.petco.com.mx/promociones"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Make_up_Cosmetics.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Cosméticos.",
+    "attribution": "Aleksandra Brzezińska",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Make_up_Cosmetics.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://expoguadalajara.mx/events/mega-outlet-ahorra-en-millones-de-productos/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Marathon_Runners.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Corredores de maratón.",
+    "attribution": "Chris Brown",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Marathon_Runners.jpg",
+    "rights": "authorized",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "sourceUrl": "https://idemsport.com/evento/21k-coahuila-2027/"
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Agaves_-_Tequila%2C_Jalisco_I.jpg/960px-Agaves_-_Tequila%2C_Jalisco_I.jpg ; rewritten summary of https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Agaves_-_Tequila,_Jalisco_I.jpg/960px-Agaves_-_Tequila,_Jalisco_I.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Agaves en Tequila, Jalisco.",
+    "attribution": "Juan Carlos Fonseca Mata",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Agaves_-_Tequila,_Jalisco_I.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://www.asdeporte.com/evento/xvii-carrera-del-agave-2027-024/datos-del-evento"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Night_Run_(5663010874).jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Carrera nocturna.",
+    "attribution": "Phil Roeder",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Night_Run_(5663010874).jpg",
+    "rights": "authorized",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "sourceUrl": "https://www.chronostart.com.mx/registrate/categorias_disponibles/563"
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Triathlon_Start_banner.jpg/960px-Triathlon_Start_banner.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Natación en triatlón.",
+    "attribution": "xlibber",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Triathlon_Start_banner.jpg",
+    "rights": "authorized",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "sourceUrl": "https://www.asdeporte.com/evento/triatlo-n-ciudad-de-me-xico-2027-r6z/inscripciones-y-precios"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Lucha_libre_en_Arena_M%C3%A9xico_1.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Lucha libre en la Arena México.",
+    "attribution": "ProtoplasmaKid",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Lucha_libre_en_Arena_M%C3%A9xico_1.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://www.cmll.com/cartelera/15-12-2026gdl"
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Open_water_swimming_%284%29.jpg/960px-Open_water_swimming_%284%29.jpg ; rewritten summary of https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Open_water_swimming_(4).jpg/960px-Open_water_swimming_(4).jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Natación en aguas abiertas.",
+    "attribution": "Elekes Andor",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Open_water_swimming_(4).jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://lasestacas.com/nado-en-rio-3-km-y-5-km-singles-y-relevos-enero-2027/"
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Ice_Skate.JPG/960px-Ice_Skate.JPG",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Patinaje sobre hielo.",
+    "attribution": "Marlith",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Ice_Skate.JPG",
+    "rights": "authorized",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://donovancarrillo.com/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/59/Tennis_racket_and_ball.JPG",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Raqueta y pelota de tenis.",
+    "attribution": "nao2g",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Tennis_racket_and_ball.JPG",
+    "rights": "authorized",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://abiertomexicanodetenis.com/preguntas-frecuentes/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Shoemaking_workshop.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Taller de calzado.",
+    "attribution": "Eduardschnack",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Shoemaking_workshop.jpg",
+    "rights": "authorized",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://guanajuato.mx/rutas/de-emocion/ruta-de-la-piel-y-del-calzado/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/71/Clothes_rack.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Ropa en exhibición.",
+    "attribution": "UNIFORM Studio",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Clothes_rack.jpg",
+    "rights": "authorized",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "sourceUrl": "https://www.cintermex.com/calendario/2026/12",
+    "desks": [
+      "shopping",
+      "style"
+    ]
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b0/A_flat-screen_television.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Televisión de pantalla plana.",
+    "attribution": "EvanProdromou",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:A_flat-screen_television.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://www.samsung.com/mx/offer/holiday/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/92/Foldable_Smartphone.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Teléfono plegable.",
+    "attribution": "Ka Kit Pang",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Foldable_Smartphone.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://www.samsung.com/mx/offer/samsung-live-shop-app/",
+    "desks": [
+      "technology"
+    ]
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Audience_Interaction.jpg/960px-Audience_Interaction.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Público de una conferencia.",
+    "attribution": "Brahmavadini",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Audience_Interaction.jpg",
+    "rights": "authorized",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://talent-land.mx/terminos/",
+    "desks": [
+      "business"
+    ]
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/93/Malec%C3%B3n_de_La_Paz_Baja_California_Sur.jpg",
+    "kind": "venue_archive",
+    "caption": "Archivo del lugar · Malecón de La Paz.",
+    "attribution": "Pequeño mar",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Malec%C3%B3n_de_La_Paz_Baja_California_Sur.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://www.araizahoteles.com/palmira/Ofertas/promocion-fin-ano"
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Modern_double_bed_in_a_decorated_hotel_room.jpg/960px-Modern_double_bed_in_a_decorated_hotel_room.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Habitación de hotel.",
+    "attribution": "Shixart1985",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Modern_double_bed_in_a_decorated_hotel_room.jpg",
+    "rights": "authorized",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "sourceUrl": "https://www.grupocaminoreal.com/promociones/invierno-especial"
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Band_performs_live_on_stage_with_bright_lights_at_music_festival_in_summer.jpg/960px-Band_performs_live_on_stage_with_bright_lights_at_music_festival_in_summer.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Festival de música.",
+    "attribution": "Shixart1985",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Band_performs_live_on_stage_with_bright_lights_at_music_festival_in_summer.jpg",
+    "rights": "authorized",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "sourceUrl": "https://arena.mx/es/"
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Beach_Cancun.JPG/960px-Beach_Cancun.JPG",
+    "kind": "venue_archive",
+    "caption": "Archivo del lugar · Playa de Cancún.",
+    "attribution": "G.Mannaerts",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Beach_Cancun.JPG",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://www.krystalgrand-cancun.com/ofertas/hsinvierno26/"
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Monarchs_of_M%C3%A9xico.jpg/960px-Monarchs_of_M%C3%A9xico.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Mariposas monarca.",
+    "attribution": "Oddysseuss",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Monarchs_of_M%C3%A9xico.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://descubreanp.conanp.gob.mx/es/conanp/ANP?suri=108"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Dumbells_and_free_weights_in_a_gym.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Pesas en el gimnasio.",
+    "attribution": "KeepActive Australia",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Dumbells_and_free_weights_in_a_gym.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://www.empirefitness.com.mx/"
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/72/YogaClass.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Clase de yoga.",
+    "attribution": "Trollderella",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:YogaClass.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "sourceUrl": "https://www.soulyoga.mx/service-page/casasoulpagomensual",
+    "desks": [
+      "wellbeing"
+    ]
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/67/Ciudad_de_M%C3%A9xico,_a%C3%A9rea_1.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Vista aérea de Ciudad de México.",
+    "attribution": "LBM1948",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Ciudad_de_M%C3%A9xico,_a%C3%A9rea_1.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ciudad_de_M%C3%A9xico,_a%C3%A9rea_1.jpg",
+    "desks": [
+      "world"
+    ]
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/76/Escritorio_port%C3%A1til.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Espacio de trabajo.",
+    "attribution": "Itsas88",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Escritorio_port%C3%A1til.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Escritorio_port%C3%A1til.jpg",
+    "desks": [
+      "career"
+    ]
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/38/Modern_Living_Room.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Sala de estar.",
+    "attribution": "Fatma005",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Modern_Living_Room.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Modern_Living_Room.jpg",
+    "desks": [
+      "home"
+    ]
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/db/Building_facades.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Fachadas de edificios.",
+    "attribution": "Apoptosical",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Building_facades.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Building_facades.jpg",
+    "desks": [
+      "assets"
+    ]
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/35/Vintage_market_at_LX_Factory_(22180453868).jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Mercado de antigüedades.",
+    "attribution": "Bex Walton",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Vintage_market_at_LX_Factory_(22180453868).jpg",
+    "rights": "authorized",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vintage_market_at_LX_Factory_(22180453868).jpg",
+    "desks": [
+      "collecting"
+    ]
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/48/A_platform_in_a_railway_station.JPG",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Estación de tren.",
+    "attribution": "Bhaskaranaidu",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:A_platform_in_a_railway_station.JPG",
+    "rights": "authorized",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_platform_in_a_railway_station.JPG",
+    "desks": [
+      "mobility"
+    ]
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Festival_Crowd.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Público en un festival.",
+    "attribution": "Amdadphoto",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Festival_Crowd.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Festival_Crowd.jpg",
+    "desks": [
+      "community"
+    ]
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/An_open_book_is_placed_in_front_of_a_library_shelf.jpg/960px-An_open_book_is_placed_in_front_of_a_library_shelf.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Libro y biblioteca.",
+    "attribution": "Shixart1985",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:An_open_book_is_placed_in_front_of_a_library_shelf.jpg",
+    "rights": "authorized",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:An_open_book_is_placed_in_front_of_a_library_shelf.jpg",
+    "desks": [
+      "learning"
+    ]
+  },
+  {
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Colecci%C3%B3n_Balones_deportivos.jpg/960px-Colecci%C3%B3n_Balones_deportivos.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Balones deportivos.",
+    "attribution": "Rjcastillo",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Colecci%C3%B3n_Balones_deportivos.jpg",
+    "rights": "authorized",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Colecci%C3%B3n_Balones_deportivos.jpg",
+    "desks": [
+      "sports"
+    ]
+  },
+  {
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/45/Forest_Hiking_Trail.jpg",
+    "kind": "venue_archive",
+    "caption": "Foto ilustrativa · Sendero en el bosque.",
+    "attribution": "Thomas Metaxas",
+    "rightsEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Forest_Hiking_Trail.jpg",
+    "rights": "authorized",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Forest_Hiking_Trail.jpg",
+    "desks": [
+      "nature"
+    ]
   }
 ]
